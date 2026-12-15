@@ -53,6 +53,9 @@
       width:100%;
       height:100%;
       touch-action:none;
+      -webkit-touch-callout:none;
+      user-select:none;
+      -webkit-tap-highlight-color:transparent;
     }
 
     /* Background */
@@ -142,7 +145,7 @@
       display:block;
       margin-top:4px;
       color:var(--gold);
-      font:italic 34px/1.08 "Georgia","Times New Roman",serif;
+      font:italic 38px/1.08 "Georgia","Times New Roman",serif;
       letter-spacing:.02em;
       text-shadow:0 0 18px rgba(230,196,119,.32);
     }
@@ -455,6 +458,19 @@
       font-family:Georgia,serif;
     }
 
+    .gift-letter-image {
+      display:none;
+      width:100%;
+      max-height:min(72vh,640px);
+      object-fit:contain;
+      border-radius:12px;
+      margin-top:14px;
+    }
+
+    .gift-letter-image.visible {
+      display:block;
+    }
+
     .modal-card input,
     .modal-card textarea {
       width:100%;
@@ -610,7 +626,7 @@
       }
       .countdown strong { font-size:14px; }
       .cinematic-title { top:70px; }
-      .cinematic-title strong { font-size:25px; }
+      .cinematic-title strong { font-size:28px; }
       .cinematic-title .promise { display:none; }
       .intro-content h1 { max-width:280px; margin-inline:auto; font-size:34px; line-height:1.12; }
       .intro-actions { width:calc(100vw - 24px); }
@@ -627,11 +643,11 @@
   <div class="bokeh" id="bokeh"></div>
   <div class="vignette"></div>
 
-  <div class="cinematic-title" aria-label="Thông điệp Giáng sinh">
+  <!-- <div class="cinematic-title" aria-label="Thông điệp Giáng sinh">
     <span class="eyebrow">THE MAGIC OF</span>
     <strong>Merry Christmas</strong>
     <span class="promise">Every particle is a little miracle.</span>
-  </div>
+  </div> -->
 
   <section id="intro">
     <div class="intro-stars"></div>
@@ -738,6 +754,7 @@
     <div class="modal-card">
       <h2>Món quà bí mật</h2>
       <p id="giftMessage">Mùa Giáng sinh không chỉ là một ngày, mà là cảm giác.</p>
+      <img class="gift-letter-image" id="giftLetterImage" src="Thư.png" alt="Thư Giáng sinh">
       <div class="modal-actions">
         <button class="gold-button modal-close">Đóng</button>
       </div>
@@ -1736,13 +1753,51 @@
       toast.timer=setTimeout(()=>toast.classList.remove("show"),2200);
     }
 
+    const christmasMusic=new Audio("Chỉ Cần Có Em.mp3");
+    christmasMusic.loop=true;
+    christmasMusic.volume=.55;
+    let musicWanted=true;
+    const soundButton=document.getElementById("soundButton");
+
+    async function startChristmasMusic(){
+      if(!musicWanted) return;
+      try{
+        await christmasMusic.play();
+        soundButton.textContent="♪";
+        soundButton.title="Tắt âm thanh";
+      }catch(error){
+        soundButton.textContent="♩";
+        soundButton.title="Bật âm thanh";
+      }
+    }
+
+    soundButton.addEventListener("click",()=>{
+      if(christmasMusic.paused){
+        musicWanted=true;
+        startChristmasMusic();
+      }else{
+        musicWanted=false;
+        christmasMusic.pause();
+        soundButton.textContent="♩";
+        soundButton.title="Bật âm thanh";
+      }
+    });
+
     document.getElementById("beginButton").addEventListener("click",()=>{
       document.getElementById("intro").classList.add("hidden");
+      startChristmasMusic();
     });
 
     document.getElementById("skipButton").addEventListener("click",()=>{
       document.getElementById("intro").classList.add("hidden");
+      startChristmasMusic();
     });
+
+    document.addEventListener("pointerdown",()=>{
+      if(christmasMusic.paused){
+        startChristmasMusic();
+      }
+    },{once:true});
 
     function togglePanel(panelId){
       const panel=document.getElementById(panelId);
@@ -1884,6 +1939,23 @@
       "Hãy giữ niềm vui từ khoảnh khắc này."
     ];
 
+    function openGiftModal(showLetter=false){
+      const image=document.getElementById("giftLetterImage");
+      const message=document.getElementById("giftMessage");
+      const title=document.querySelector("#giftModal h2");
+
+      image.classList.toggle("visible",showLetter);
+      message.style.display=showLetter?"none":"";
+      title.style.display=showLetter?"none":"";
+      if(showLetter){
+        image.alt="Thư Giáng sinh";
+      }else{
+        message.textContent=
+          giftMessages[Math.floor(Math.random()*giftMessages.length)];
+      }
+      document.getElementById("giftModal").classList.add("open");
+    }
+
     let giftOpened=false;
     let giftOpeningStartedAt=0;
     let letterVisible=false;
@@ -1967,15 +2039,6 @@
         raycaster.intersectObject(letterHit).length ||
         raycaster.intersectObject(letter).length
       )){
-        document.getElementById("giftMessage").textContent=
-          giftMessages[Math.floor(Math.random()*giftMessages.length)];
-        document.getElementById("giftModal").classList.add("open");
-        return;
-      }
-      if(letterHit.visible && (
-        raycaster.intersectObject(letterHit).length ||
-        raycaster.intersectObject(letter).length
-      )){
         canvas.style.cursor="pointer";
       }else{
         canvas.style.cursor="default";
@@ -1991,12 +2054,44 @@
       pointerWorld.set(99,99,99);
     });
 
-    canvas.addEventListener("click",event=>{
+    let pointerStartPoint=null;
+    canvas.addEventListener("pointerdown",event=>{
+      pointerStartPoint={x:event.clientX,y:event.clientY};
+    });
+    canvas.addEventListener("pointercancel",()=>{
+      pointerStartPoint=null;
+    });
+    canvas.addEventListener("contextmenu",event=>{
+      event.preventDefault();
+    });
+
+    canvas.addEventListener("pointerup",event=>{
+      if(!pointerStartPoint){
+        return;
+      }
+      const moved=Math.hypot(
+        event.clientX-pointerStartPoint.x,
+        event.clientY-pointerStartPoint.y
+      );
+      pointerStartPoint=null;
+      if(moved>12){
+        return;
+      }
+
       const pointer=new THREE.Vector2(
         event.clientX/innerWidth*2-1,
         -(event.clientY/innerHeight*2-1)
       );
       raycaster.setFromCamera(pointer,camera);
+
+      if(letterHit.visible && (
+        raycaster.intersectObject(letterHit).length ||
+        raycaster.intersectObject(letter).length
+      )){
+        openGiftModal(true);
+        return;
+      }
+
       if(giftGroup.visible){
         const giftHits=raycaster.intersectObjects(giftBoxes,true);
         if(giftHits.length){
@@ -2010,9 +2105,7 @@
               hit.userData.open=true;
               lid.userData.openProgress=0;
             }
-            document.getElementById("giftMessage").textContent=
-              giftMessages[Math.floor(Math.random()*giftMessages.length)];
-            document.getElementById("giftModal").classList.add("open");
+            openGiftModal(false);
             showToast("Một lời chúc đã xuất hiện");
             return;
           }
