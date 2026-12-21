@@ -17,13 +17,16 @@
     }
 
     :root {
-      --midnight:#030711;
-      --navy:#071526;
-      --emerald:#10B981;
-      --gold:#E6C477;
-      --ruby:#B72D40;
-      --snow:#FFF5D6;
-      --glass:rgba(7,21,38,.62);
+      --midnight:#F8F1DF;
+      --navy:#6F241F;
+      --emerald:#315B43;
+      --gold:#D78A27;
+      --ruby:#9D2E28;
+      --snow:#FFF9EA;
+      --glass:rgba(255,250,237,.88);
+      --ink:#6F241F;
+      --ink-soft:#8A5141;
+      --line:rgba(111,36,31,.18);
     }
 
     * { box-sizing:border-box; }
@@ -36,6 +39,23 @@
       background:var(--midnight);
       color:var(--snow);
       font-family:"Snow For Santa","Segoe Script","Brush Script MT","Segoe UI",cursive,sans-serif;
+    }
+
+    body {
+      background:#f8f1df url("Wallpaper.png") center 52%/cover no-repeat;
+    }
+
+    body::after {
+      content:"";
+      position:fixed;
+      z-index:4;
+      inset:0;
+      pointer-events:none;
+      opacity:.24;
+      background:
+        repeating-linear-gradient(108deg,rgba(111,36,31,.018) 0 1px,transparent 1px 5px),
+        repeating-linear-gradient(18deg,rgba(255,255,255,.025) 0 1px,transparent 1px 7px);
+      mix-blend-mode:multiply;
     }
 
     button, input, textarea {
@@ -52,10 +72,47 @@
       inset:0;
       width:100%;
       height:100%;
+      background:url("Wallpaper.png") center 52%/cover no-repeat;
       touch-action:none;
       -webkit-touch-callout:none;
       user-select:none;
       -webkit-tap-highlight-color:transparent;
+    }
+
+    .page-frame {
+      position:fixed;
+      z-index:5;
+      inset:12px;
+      border:1px solid rgba(111,36,31,.24);
+      border-radius:18px;
+      box-shadow:
+        inset 0 0 0 4px rgba(255,250,237,.42),
+        inset 0 0 0 5px rgba(111,36,31,.11),
+        0 0 34px rgba(111,36,31,.10);
+      pointer-events:none;
+    }
+
+    .page-frame::before,
+    .page-frame::after {
+      content:"";
+      position:absolute;
+      width:74px;
+      height:74px;
+      opacity:.48;
+      background:radial-gradient(circle at 0 0,transparent 43%,rgba(111,36,31,.25) 44% 46%,transparent 47%);
+    }
+
+    .page-frame::before {
+      left:-1px;
+      top:-1px;
+      border-radius:18px 0 0;
+    }
+
+    .page-frame::after {
+      right:-1px;
+      bottom:-1px;
+      transform:rotate(180deg);
+      border-radius:18px 0 0;
     }
 
     /* Background */
@@ -65,10 +122,10 @@
       inset:-10%;
       pointer-events:none;
       background:
-        radial-gradient(circle at 18% 78%,rgba(183,45,64,.22),transparent 20%),
-        radial-gradient(circle at 82% 20%,rgba(230,196,119,.16),transparent 22%),
-        radial-gradient(circle at 52% 58%,rgba(255,181,195,.08),transparent 28%),
-        radial-gradient(ellipse at 50% 112%,rgba(255,207,210,.14),transparent 38%);
+        radial-gradient(circle at 18% 78%,rgba(183,45,64,.10),transparent 20%),
+        radial-gradient(circle at 82% 20%,rgba(230,196,119,.12),transparent 22%),
+        radial-gradient(circle at 52% 58%,rgba(255,181,195,.06),transparent 28%),
+        radial-gradient(ellipse at 50% 112%,rgba(255,207,210,.10),transparent 38%);
     }
 
     .night-glow::before {
@@ -116,9 +173,9 @@
       inset:0;
       pointer-events:none;
       background:radial-gradient(circle,
-        transparent 42%,
-        rgba(9,8,26,.18) 68%,
-        rgba(3,7,17,.90) 100%);
+        transparent 48%,
+        rgba(111,36,31,.06) 72%,
+        rgba(111,36,31,.18) 100%);
     }
 
     .cinematic-title {
@@ -173,7 +230,7 @@
       display:grid;
       place-items:center;
       background:
-        linear-gradient(rgba(255,248,230,.08),rgba(255,248,230,.28)),
+        linear-gradient(180deg,rgba(255,248,230,.04),rgba(255,248,230,.10) 55%,rgba(111,36,31,.16)),
         url("Wallpaper.png") center 52%/cover no-repeat;
       transition:opacity 1s,visibility 1s;
     }
@@ -190,16 +247,16 @@
 
     .intro-content {
       position:relative;
-      width:min(90vw,560px);
-      margin-top:-8vh;
-      padding:24px 28px 26px;
-      border:1px solid rgba(111,36,31,.16);
-      border-radius:28px;
-      background:rgba(255,250,237,.88);
-      box-shadow:0 18px 55px rgba(79,38,28,.18);
+      width:auto;
+      margin-top:14vh;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
       color:#6f241f;
       text-align:center;
-      backdrop-filter:blur(10px);
+      backdrop-filter:none;
       animation:introIn 1.4s .4s both;
     }
 
@@ -233,10 +290,14 @@
     }
 
     #intro .gold-button {
-      border:0;
-      background:#8b2f29;
+      border:1px solid rgba(255,249,234,.42);
+      background:linear-gradient(180deg,#a43a31,#7f2924);
       color:#fff9ea;
-      box-shadow:0 8px 22px rgba(111,36,31,.22);
+      box-shadow:
+        0 12px 28px rgba(111,36,31,.24),
+        inset 0 1px rgba(255,255,255,.28);
+      text-shadow:0 1px rgba(73,22,18,.32);
+      letter-spacing:.05em;
     }
 
     #intro .ghost-button {
@@ -262,7 +323,7 @@
       justify-content:space-between;
       padding:18px 24px;
       pointer-events:none;
-      background:linear-gradient(180deg,rgba(3,7,17,.86),transparent);
+      background:linear-gradient(180deg,rgba(255,250,237,.58),rgba(255,250,237,.14),transparent);
     }
 
     .brand,
@@ -293,10 +354,23 @@
     .icon-button {
       width:42px;
       height:42px;
-      border:1px solid rgba(230,196,119,.18);
+      border:1px solid var(--line);
       border-radius:50%;
       background:var(--glass);
       backdrop-filter:blur(12px);
+      color:var(--ink);
+      box-shadow:
+        0 8px 24px rgba(111,36,31,.12),
+        inset 0 1px rgba(255,255,255,.72);
+      transition:transform .2s,box-shadow .2s,background .2s;
+    }
+
+    .icon-button:hover {
+      transform:translateY(-2px);
+      background:rgba(255,249,234,.98);
+      box-shadow:
+        0 11px 28px rgba(111,36,31,.18),
+        inset 0 1px rgba(255,255,255,.8);
     }
 
     /* Panels */
@@ -308,10 +382,14 @@
       width:238px;
       max-height:min(330px,calc(100vh - 230px));
       overflow:hidden;
-      border:1px solid rgba(230,196,119,.15);
-      border-radius:18px;
+      border:1px solid var(--line);
+      border-radius:22px;
       background:var(--glass);
       backdrop-filter:blur(18px);
+      box-shadow:
+        0 14px 36px rgba(111,36,31,.14),
+        inset 0 1px rgba(255,255,255,.74);
+      color:var(--ink);
       transition:.25s;
     }
 
@@ -333,9 +411,10 @@
       align-items:center;
       justify-content:space-between;
       padding:0 12px 0 16px;
-      border-bottom:1px solid rgba(230,196,119,.10);
+      border-bottom:1px solid var(--line);
       cursor:pointer;
       user-select:none;
+      background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,249,234,.05));
     }
 
     .panel-header strong {
@@ -349,7 +428,8 @@
       height:28px;
       border:0;
       border-radius:50%;
-      background:rgba(255,255,255,.06);
+      background:rgba(111,36,31,.08);
+      color:var(--ink);
       flex:0 0 28px;
       z-index:2;
     }
@@ -366,7 +446,7 @@
 
     .panel-title {
       margin:8px 5px;
-      color:rgba(255,245,214,.52);
+      color:var(--ink-soft);
       font-size:9px;
       letter-spacing:.18em;
       text-transform:uppercase;
@@ -385,7 +465,7 @@
 
     input[type="range"] {
       width:100%;
-      accent-color:var(--gold);
+      accent-color:var(--ruby);
     }
 
     .button-grid {
@@ -397,17 +477,29 @@
     .theme-button,
     .state-button {
       min-height:42px;
-      border:1px solid rgba(230,196,119,.13);
-      border-radius:10px;
-      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:rgba(255,255,255,.42);
+      color:var(--ink);
       font-size:10px;
+      transition:transform .18s,box-shadow .18s,background .18s;
+    }
+
+    .theme-button:hover,
+    .state-button:hover {
+      transform:translateY(-1px);
+      background:rgba(255,255,255,.72);
+      box-shadow:0 5px 12px rgba(111,36,31,.10);
     }
 
     .theme-button.active,
     .state-button.active {
-      color:var(--gold);
-      border-color:rgba(230,196,119,.52);
-      background:rgba(230,196,119,.09);
+      color:#fff9ea;
+      border-color:var(--ruby);
+      background:var(--ruby);
+      box-shadow:
+        0 6px 14px rgba(111,36,31,.18),
+        inset 0 1px rgba(255,255,255,.20);
     }
 
     /* Bottom dock */
@@ -421,10 +513,14 @@
       display:flex;
       gap:6px;
       padding:7px;
-      border:1px solid rgba(230,196,119,.15);
+      border:1px solid var(--line);
       border-radius:36px;
-      background:rgba(7,21,38,.68);
+      background:rgba(255,250,237,.90);
       backdrop-filter:blur(16px);
+      box-shadow:
+        0 12px 34px rgba(111,36,31,.16),
+        inset 0 1px rgba(255,255,255,.82);
+      color:var(--ink);
     }
 
     .dock-button {
@@ -437,6 +533,13 @@
       justify-content:center;
       align-items:center;
       font-size:9px;
+      transition:transform .18s,background .18s,color .18s;
+    }
+
+    .dock-button:hover {
+      transform:translateY(-2px);
+      background:rgba(157,46,40,.09);
+      color:var(--ruby);
     }
 
     .dock-button span { font-size:17px; }
@@ -448,7 +551,7 @@
       bottom:98px;
       transform:translateX(-50%);
       text-align:center;
-      color:rgba(255,245,214,.64);
+      color:var(--ink-soft);
       font-size:10px;
       letter-spacing:.12em;
     }
@@ -456,7 +559,7 @@
     .countdown strong {
       display:block;
       margin-top:4px;
-      color:var(--gold);
+      color:var(--ruby);
       font:17px Georgia,serif;
     }
 
@@ -467,7 +570,7 @@
       inset:0;
       display:none;
       place-items:center;
-      background:rgba(3,7,17,.58);
+      background:rgba(111,36,31,.24);
       backdrop-filter:blur(10px);
     }
 
@@ -475,10 +578,12 @@
 
     .modal-card {
       width:min(420px,calc(100vw - 32px));
-      border:1px solid rgba(230,196,119,.22);
-      border-radius:22px;
-      background:rgba(7,21,38,.92);
+      border:1px solid var(--line);
+      border-radius:24px;
+      background:rgba(255,250,237,.96);
       padding:22px;
+      color:var(--ink);
+      box-shadow:0 18px 55px rgba(111,36,31,.22);
     }
 
     #giftModal .modal-card {
@@ -487,7 +592,7 @@
 
     .modal-card h2 {
       margin:0;
-      color:var(--gold);
+      color:var(--ruby);
       font-family:Georgia,serif;
     }
 
@@ -507,10 +612,10 @@
     .modal-card input,
     .modal-card textarea {
       width:100%;
-      border:1px solid rgba(230,196,119,.18);
+      border:1px solid var(--line);
       border-radius:10px;
-      background:rgba(255,255,255,.05);
-      color:white;
+      background:rgba(255,255,255,.52);
+      color:var(--ink);
       margin-top:10px;
       padding:12px;
       outline:none;
@@ -533,18 +638,26 @@
       min-height:42px;
       border-radius:10px;
       padding:0 16px;
+      transition:transform .18s,box-shadow .18s;
+    }
+
+    .gold-button:hover,
+    .ghost-button:hover {
+      transform:translateY(-1px);
     }
 
     .gold-button {
       border:0;
-      background:var(--gold);
-      color:var(--navy);
+      background:var(--ruby);
+      color:#fff9ea;
       font-weight:700;
+      box-shadow:0 7px 18px rgba(111,36,31,.16);
     }
 
     .ghost-button {
-      border:1px solid rgba(230,196,119,.20);
+      border:1px solid var(--line);
       background:transparent;
+      color:var(--ink);
     }
 
     .toast {
@@ -553,10 +666,11 @@
       top:90px;
       left:50%;
       transform:translate(-50%,-16px);
-      border:1px solid rgba(230,196,119,.22);
+      border:1px solid var(--line);
       border-radius:30px;
-      background:rgba(7,21,38,.84);
+      background:rgba(255,250,237,.94);
       padding:10px 18px;
+      color:var(--ink);
       font-size:12px;
       opacity:0;
       pointer-events:none;
@@ -577,13 +691,18 @@
       height:44px;
       display:none;
       place-items:center;
-      border:1px solid rgba(230,196,119,.22);
+      border:1px solid var(--line);
       border-radius:50%;
-      background:rgba(7,21,38,.78);
+      background:rgba(255,250,237,.92);
       backdrop-filter:blur(14px);
-      color:var(--gold);
+      color:var(--ink);
       box-shadow:0 8px 30px rgba(0,0,0,.32);
       font-size:18px;
+      transition:transform .2s;
+    }
+
+    #showUiButton:hover {
+      transform:scale(1.06);
     }
 
     #showUiButton.visible {
@@ -611,10 +730,19 @@
     }
 
     @media(max-width:620px) {
+      #scene {
+        background:url("Phone.png") center/cover no-repeat;
+      }
+
       #intro {
         background:
           linear-gradient(rgba(255,248,230,.08),rgba(255,248,230,.28)),
           url("Phone.png") center/cover no-repeat;
+      }
+
+      .page-frame {
+        inset:6px;
+        border-radius:13px;
       }
 
       .topbar { height:58px; padding:7px 8px; }
@@ -667,7 +795,7 @@
       .cinematic-title { top:70px; }
       .cinematic-title strong { font-size:34px; }
       .cinematic-title .promise { display:none; }
-      .intro-content { margin-top:-12vh; padding:22px 18px; border-radius:24px; }
+      .intro-content { margin-top:16vh; padding:0; border-radius:0; }
       .intro-content h1 { max-width:280px; margin-inline:auto; font-size:34px; line-height:1.12; }
       .intro-content p { margin:10px 0 22px; font-size:16px; }
       .intro-actions { width:calc(100vw - 24px); }
@@ -680,6 +808,7 @@
 
 <body>
   <canvas id="scene"></canvas>
+  <div class="page-frame" aria-hidden="true"></div>
   <div class="night-glow"></div>
   <div class="bokeh" id="bokeh"></div>
   <div class="vignette"></div>
@@ -728,12 +857,12 @@
 
       <div class="panel-title">Hạt và phát sáng</div>
       <div class="field">
-        <label><span>Kích thước hạt</span><b id="sizeValue">1.0×</b></label>
-        <input id="particleSize" type="range" min=".6" max="1.8" step=".1" value="1">
+        <label><span>Kích thước hạt</span><b id="sizeValue">1.1×</b></label>
+        <input id="particleSize" type="range" min=".6" max="1.8" step=".1" value="1.1">
       </div>
       <div class="field">
-        <label><span>Cường độ phát sáng</span><b id="glowValue">72%</b></label>
-        <input id="glow" type="range" min="20" max="100" value="72">
+        <label><span>Cường độ phát sáng</span><b id="glowValue">86%</b></label>
+        <input id="glow" type="range" min="20" max="100" value="86">
       </div>
     </div>
   </aside>
@@ -760,7 +889,6 @@
         <button class="state-button" data-show="wave">Làn sóng vàng</button>
         <button class="state-button" data-show="spiral">Xoắn phép màu</button>
         <button class="state-button" data-show="shower">Mưa sao</button>
-        <button class="state-button" data-show="santa">Santa bay qua</button>
       </div>
     </div>
   </aside>
@@ -827,46 +955,387 @@
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias:true,
-      preserveDrawingBuffer:true
+      preserveDrawingBuffer:true,
+      alpha:true
     });
     renderer.setPixelRatio(Math.min(devicePixelRatio,isPhone ? 1.5 : 2));
     renderer.setSize(innerWidth,innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
+    renderer.setClearColor(0xffffff,0);
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x090a18,.010);
+    scene.fog = new THREE.FogExp2(0xf8f1df,.006);
 
-    // Snow reflection plane, intentionally irregular rather than a white disc.
-    const groundGeometry=new THREE.PlaneGeometry(38,38,20,20);
+    // Snow field with soft ridges and a small clear area around the tree.
+    const groundGeometry=new THREE.CircleGeometry(8,64,0,Math.PI*2);
     const groundPositions=groundGeometry.attributes.position;
     for(let i=0;i<groundPositions.count;i++){
       const gx=groundPositions.getX(i);
       const gy=groundPositions.getY(i);
+      const distanceFromTree=Math.sqrt(gx*gx+gy*gy);
       groundPositions.setZ(i,
-        Math.sin(gx*.31)*.035+
-        Math.cos(gy*.27)*.028+
-        Math.sin((gx+gy)*.19)*.018
+        Math.sin(gx*.31)*.055+
+        Math.cos(gy*.27)*.045+
+        Math.sin((gx+gy)*.19)*.032+
+        Math.sin(distanceFromTree*.62)*.018
       );
     }
     groundGeometry.computeVertexNormals();
     const ground=new THREE.Mesh(
       groundGeometry,
       new THREE.MeshPhysicalMaterial({
-        color:0x9fb8c9,
-        roughness:.48,
-        metalness:.12,
-        clearcoat:.28,
-        clearcoatRoughness:.62,
+        color:0xfffaf0,
+        roughness:.72,
+        metalness:.05,
+        clearcoat:.36,
+        clearcoatRoughness:.68,
         transparent:true,
-        opacity:.26
+        opacity:.52
       })
     );
     ground.rotation.x=-Math.PI/2;
     ground.position.y=.02;
     ground.receiveShadow=true;
     scene.add(ground);
+
+    const hemi=new THREE.HemisphereLight(0xfff8e8,0x6f241f,.85);
+    scene.add(hemi);
+    const sunlight=new THREE.DirectionalLight(0xffe0bd,1.7);
+    sunlight.position.set(-7,14,9);
+    sunlight.castShadow=true;
+    sunlight.shadow.mapSize.set(1024,1024);
+    sunlight.shadow.camera.left=-12;
+    sunlight.shadow.camera.right=12;
+    sunlight.shadow.camera.top=14;
+    sunlight.shadow.camera.bottom=-8;
+    scene.add(sunlight);
+
+    const treeLight=new THREE.PointLight(0xffd978,2.8,16,2);
+    treeLight.position.set(0,5.4,2);
+    scene.add(treeLight);
+
+    const christmasDecor=new THREE.Group();
+    christmasDecor.position.y=.04;
+    scene.add(christmasDecor);
+
+    const snowMaterial=new THREE.MeshPhysicalMaterial({
+      color:0xfffdf6,
+      roughness:.82,
+      clearcoat:.18,
+      clearcoatRoughness:.72
+    });
+    const snowDriftGeometry=new THREE.SphereGeometry(1,30,18);
+    [
+      [-5.3,.18,2.4,3.2,.42,1.7],
+      [5.2,.15,3.1,3.6,.38,1.9],
+      [-2.8,.12,-2.2,2.7,.34,1.4],
+      [3.5,.12,-2.8,2.9,.36,1.5]
+    ].forEach(([x,y,z,sx,sy,sz])=>{
+      const drift=new THREE.Mesh(snowDriftGeometry,snowMaterial);
+      drift.position.set(x,y,z);
+      drift.scale.set(sx,sy,sz);
+      drift.receiveShadow=true;
+      christmasDecor.add(drift);
+    });
+
+    const giftMaterial=new THREE.MeshPhysicalMaterial({
+      color:0x9d2e28,
+      roughness:.48,
+      clearcoat:.32,
+      clearcoatRoughness:.48
+    });
+    const goldMaterial=new THREE.MeshPhysicalMaterial({
+      color:0xd78a27,
+      roughness:.28,
+      metalness:.42,
+      clearcoat:.45
+    });
+    const greenMaterial=new THREE.MeshPhysicalMaterial({
+      color:0x315b43,
+      roughness:.68,
+      clearcoat:.18
+    });
+
+    function addGift(x,z,size,color=giftMaterial){
+      const gift=new THREE.Group();
+      const box=new THREE.Mesh(new THREE.BoxGeometry(size,size*.78,size*.78),color);
+      box.castShadow=true;
+      box.receiveShadow=true;
+      gift.add(box);
+
+      const ribbonV=new THREE.Mesh(new THREE.BoxGeometry(size*.16,size*.82,size*.82),goldMaterial);
+      const ribbonH=new THREE.Mesh(new THREE.BoxGeometry(size*1.02,size*.16,size*.82),goldMaterial);
+      ribbonV.position.y=.01;
+      ribbonH.position.y=.01;
+      ribbonV.castShadow=ribbonH.castShadow=true;
+      gift.add(ribbonV,ribbonH);
+
+      const bow=new THREE.Mesh(new THREE.TorusGeometry(size*.18,.055,10,22),goldMaterial);
+      bow.rotation.x=Math.PI/2;
+      bow.position.set(0,size*.53,0);
+      bow.castShadow=true;
+      gift.add(bow);
+
+      gift.position.set(x,size*.39,z);
+      gift.rotation.y=(x<0 ? -.18 : .16);
+      christmasDecor.add(gift);
+    }
+
+    addGift(-4.2,2.2,1.35);
+    addGift(4.3,2.6,1.05);
+    addGift(3.1,.9,.72);
+
+    function addMiniTree(x,z,scale){
+      const mini=new THREE.Group();
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.55,12),greenMaterial);
+      trunk.position.y=.28;
+      trunk.castShadow=true;
+      mini.add(trunk);
+
+      [1.15,.82,.52].forEach((radius,index)=>{
+        const cone=new THREE.Mesh(
+          new THREE.ConeGeometry(radius*scale,.95*scale,16),
+          greenMaterial
+        );
+        cone.position.y=.55+index*.48*scale;
+        cone.castShadow=true;
+        mini.add(cone);
+      });
+
+      const star=new THREE.Mesh(new THREE.OctahedronGeometry(.18*scale),goldMaterial);
+      star.position.y=2.05*scale;
+      star.castShadow=true;
+      mini.add(star);
+      mini.position.set(x,.02,z);
+      christmasDecor.add(mini);
+    }
+
+    addMiniTree(-6.1,1.4,.72);
+    addMiniTree(6.1,1.8,.58);
+
+    function addCandyCane(x,z,scale){
+      const cane=new THREE.Group();
+      const red=new THREE.MeshPhysicalMaterial({color:0xb72d40,roughness:.38,clearcoat:.32});
+      const white=new THREE.MeshPhysicalMaterial({color:0xfff9ea,roughness:.62,clearcoat:.22});
+      const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.35,12),red);
+      shaft.position.y=.68;
+      shaft.castShadow=true;
+      cane.add(shaft);
+
+      for(let i=0;i<4;i++){
+        const stripe=new THREE.Mesh(new THREE.TorusGeometry(.092,.026,8,16),white);
+        stripe.rotation.x=Math.PI/2;
+        stripe.position.y=.22+i*.28;
+        cane.add(stripe);
+      }
+
+      const hook=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,12,24,Math.PI*1.45),red);
+      hook.rotation.z=Math.PI*.11;
+      hook.position.set(.21,1.43,0);
+      hook.castShadow=true;
+      cane.add(hook);
+      cane.position.set(x,.02,z);
+      cane.scale.setScalar(scale);
+      cane.rotation.z=-.12;
+      christmasDecor.add(cane);
+    }
+
+    addCandyCane(-2.8,3.3,.72);
+    addCandyCane(2.7,3.7,.62);
+
+    const christmasCharacterModels=[];
+
+    function addSnowman(x,z,scale=1){
+      const snowman=new THREE.Group();
+      const white=new THREE.MeshPhysicalMaterial({
+        color:0xfffdf6,
+        roughness:.86,
+        clearcoat:.12
+      });
+      const black=new THREE.MeshPhysicalMaterial({
+        color:0x352d2a,
+        roughness:.68
+      });
+      const red=new THREE.MeshPhysicalMaterial({
+        color:0xb72d40,
+        roughness:.45,
+        clearcoat:.28
+      });
+      const orange=new THREE.MeshPhysicalMaterial({
+        color:0xd78a27,
+        roughness:.48,
+        clearcoat:.22
+      });
+      const brown=new THREE.MeshPhysicalMaterial({
+        color:0x70402b,
+        roughness:.72
+      });
+      const part=(geometry,material)=>{
+        const mesh=new THREE.Mesh(geometry,material);
+        mesh.castShadow=true;
+        mesh.receiveShadow=true;
+        snowman.add(mesh);
+        return mesh;
+      };
+
+      const body=part(new THREE.SphereGeometry(.72,28,20),white);
+      body.position.y=.72;
+      const middle=part(new THREE.SphereGeometry(.58,28,20),white);
+      middle.position.y=1.42;
+      const head=part(new THREE.SphereGeometry(.48,28,20),white);
+      head.position.y=2.13;
+
+      [-.16,.16].forEach(offset=>{
+        const eye=part(new THREE.SphereGeometry(.055,14,10),black);
+        eye.position.set(offset,2.24,.43);
+      });
+      const nose=part(new THREE.ConeGeometry(.09,.42,14),orange);
+      nose.rotation.x=Math.PI/2;
+      nose.position.set(0,2.10,.57);
+
+      [-.18,0,.18].forEach((offset,index)=>{
+        const button=part(new THREE.SphereGeometry(.065,14,10),black);
+        button.position.set(0,1.18+index*.18,.54);
+      });
+
+      const brim=part(new THREE.CylinderGeometry(.38,.38,.09,24),black);
+      brim.position.y=2.53;
+      const hat=part(new THREE.CylinderGeometry(.27,.31,.38,24),black);
+      hat.position.y=2.76;
+
+      const scarf=part(new THREE.TorusGeometry(.49,.065,10,30),red);
+      scarf.rotation.x=Math.PI/2;
+      scarf.position.y=1.82;
+      const scarfTail=part(new THREE.BoxGeometry(.26,.72,.09),red);
+      scarfTail.position.set(.37,1.42,.43);
+      scarfTail.rotation.z=-.22;
+
+      let waveArm=null;
+      [-1,1].forEach(side=>{
+        const arm=part(new THREE.CylinderGeometry(.055,.075,1.1,12),brown);
+        arm.position.set(side*.68,1.38,0);
+        arm.rotation.z=side*.62;
+        if(side===1) waveArm=arm;
+      });
+
+      snowman.position.set(x,.02,z);
+      snowman.scale.setScalar(scale);
+      snowman.rotation.y=-.24;
+      christmasDecor.add(snowman);
+      christmasCharacterModels.push({
+        model:snowman,
+        baseRotation:-.24,
+        waveArm
+      });
+    }
+
+    function addSanta(x,z,scale=1){
+      const santaModel=new THREE.Group();
+      const red=new THREE.MeshPhysicalMaterial({
+        color:0xb72d40,
+        roughness:.42,
+        clearcoat:.30
+      });
+      const white=new THREE.MeshPhysicalMaterial({
+        color:0xfffdf6,
+        roughness:.82,
+        clearcoat:.14
+      });
+      const black=new THREE.MeshPhysicalMaterial({
+        color:0x322824,
+        roughness:.65
+      });
+      const skin=new THREE.MeshPhysicalMaterial({
+        color:0xf1b58f,
+        roughness:.72
+      });
+      const gold=new THREE.MeshPhysicalMaterial({
+        color:0xd78a27,
+        roughness:.30,
+        metalness:.38
+      });
+      const part=(geometry,material)=>{
+        const mesh=new THREE.Mesh(geometry,material);
+        mesh.castShadow=true;
+        mesh.receiveShadow=true;
+        santaModel.add(mesh);
+        return mesh;
+      };
+
+      const body=part(new THREE.SphereGeometry(.72,28,20),red);
+      body.position.y=1.05;
+      body.scale.set(.9,1.12,.78);
+      const head=part(new THREE.SphereGeometry(.48,28,20),skin);
+      head.position.y=2.17;
+
+      const beard=part(new THREE.SphereGeometry(.48,24,18),white);
+      beard.position.set(0,2.02,.38);
+      beard.scale.set(1,.82,.42);
+      const mustacheLeft=part(new THREE.SphereGeometry(.18,18,12),white);
+      mustacheLeft.position.set(-.17,2.12,.47);
+      mustacheLeft.scale.set(1.25,.55,.45);
+      const mustacheRight=part(new THREE.SphereGeometry(.18,18,12),white);
+      mustacheRight.position.set(.17,2.12,.47);
+      mustacheRight.scale.set(1.25,.55,.45);
+
+      [-.16,.16].forEach(offset=>{
+        const eye=part(new THREE.SphereGeometry(.055,14,10),black);
+        eye.position.set(offset,2.28,.43);
+      });
+      const nose=part(new THREE.SphereGeometry(.075,14,10),skin);
+      nose.position.set(0,2.16,.53);
+
+      const hatBrim=part(new THREE.CylinderGeometry(.46,.46,.12,24),white);
+      hatBrim.position.y=2.58;
+      const hat=part(new THREE.ConeGeometry(.38,.72,24),red);
+      hat.position.y=2.94;
+      hat.rotation.z=-.18;
+      const pom=part(new THREE.SphereGeometry(.14,16,12),white);
+      pom.position.set(.18,3.31,.04);
+
+      const belt=part(new THREE.TorusGeometry(.61,.07,10,30),black);
+      belt.rotation.x=Math.PI/2;
+      belt.position.y=1.13;
+      const buckle=part(new THREE.BoxGeometry(.22,.22,.10),gold);
+      buckle.position.set(0,1.13,.62);
+
+      [-.42,.42].forEach(side=>{
+        const arm=part(new THREE.CylinderGeometry(.16,.19,.95,16),red);
+        arm.position.set(side*.72,1.24,0);
+        arm.rotation.z=side*.42;
+        const cuff=part(new THREE.CylinderGeometry(.21,.21,.18,16),white);
+        cuff.position.set(side*.93,.86,0);
+        cuff.rotation.z=side*.42;
+      });
+
+      [-.28,.28].forEach(offset=>{
+        const leg=part(new THREE.CylinderGeometry(.18,.22,.68,16),red);
+        leg.position.set(offset,.42,0);
+        const boot=part(new THREE.SphereGeometry(.28,18,14),black);
+        boot.position.set(offset,.12,.15);
+        boot.scale.set(1,.55,1.25);
+      });
+
+      const bag=part(new THREE.SphereGeometry(.55,24,18),gold);
+      bag.position.set(-1.05,.65,-.12);
+      bag.scale.set(.78,1.12,.72);
+      const bagTie=part(new THREE.TorusGeometry(.18,.045,8,20),gold);
+      bagTie.rotation.x=Math.PI/2;
+      bagTie.position.set(-1.05,1.24,-.12);
+
+      santaModel.position.set(x,.02,z);
+      santaModel.scale.setScalar(scale);
+      santaModel.rotation.y=.16;
+      christmasDecor.add(santaModel);
+      christmasCharacterModels.push({model:santaModel,baseRotation:.16});
+    }
+
+    addSnowman(-5.4,3.7,.82);
+    addSanta(5.1,3.6,.82);
 
     const camera = new THREE.PerspectiveCamera(
       isPhonePortrait ? 50 : (isPhone ? 44 : 38),
@@ -893,11 +1362,18 @@
     controls.autoRotate = true;
     controls.autoRotateSpeed = isPhone ? .12 : .16;
 
+    controls.addEventListener("start",()=>{
+      if(currentState==="explosion"){
+        cameraDestination=null;
+        controls.autoRotate=false;
+      }
+    });
+
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene,camera));
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(innerWidth,innerHeight),
-      isPhone ? .48 : .58,
+      isPhone ? .56 : .68,
       .48,
       .78
     );
@@ -939,8 +1415,8 @@
       uniforms:{
         uTime:{value:0},
         uPixelRatio:{value:Math.min(devicePixelRatio,2)},
-        uSize:{value:1},
-        uGlow:{value:.72}
+        uSize:{value:1.1},
+        uGlow:{value:.86}
       },
       vertexShader:`
         attribute float aSize;
@@ -1077,7 +1553,7 @@
         const i3=i*3;
         const band=i%7;
         const bandCenter=.7+(band/6)*8.05;
-        const y=Math.max(.7,Math.min(9.1,bandCenter+(seeded(i+41)-.5)*.38));
+        const y=Math.max(.7,Math.min(9.1,bandCenter+(seeded(i+41)-.5)*.38))+.45;
         const normal=(y-.7)/8.4;
         const taper=Math.pow(1-normal,.78);
         const softBand=Math.sin(Math.PI*normal)*.16;
@@ -1312,64 +1788,6 @@
     let currentShowMode="none";
     let cameraDestination=null;
 
-    const santaCount=isPhone?260:520;
-    const santaPositions=new Float32Array(santaCount*3);
-    const santaColors=new Float32Array(santaCount*3);
-    const santaSizes=new Float32Array(santaCount);
-    const santaPhases=new Float32Array(santaCount);
-    for(let i=0;i<santaCount;i++){
-      const i3=i*3;
-      const seed=seeded(i+180);
-      if(i<santaCount*.30){
-        const angle=seeded(i+181)*Math.PI*2;
-        const radius=.18+Math.sqrt(seed)*.85;
-        santaPositions[i3]=-.55+Math.cos(angle)*radius;
-        santaPositions[i3+1]=.55+Math.sin(angle)*radius*.72;
-      }else if(i<santaCount*.48){
-        santaPositions[i3]=(seeded(i+182)-.5)*1.15;
-        santaPositions[i3+1]=1.15+seeded(i+183)*.55;
-      }else if(i<santaCount*.78){
-        const u=seeded(i+184);
-        const v=seeded(i+185);
-        if(i<santaCount*.62){
-          // Sleigh body: long curved red sled.
-          santaPositions[i3]=-1.35+u*2.45;
-          santaPositions[i3+1]=-.42+Math.sin(u*Math.PI)*.34+(v-.5)*.18;
-        }else{
-          // Golden gift bag behind Santa.
-          const bagAngle=v*Math.PI*2;
-          santaPositions[i3]=-1.55+Math.cos(bagAngle)*(.62+u*.18);
-          santaPositions[i3+1]=.22+Math.sin(bagAngle)*(.55+u*.12);
-        }
-      }else{
-        const t=seeded(i+186)*Math.PI*2;
-        santaPositions[i3]=-3.8+Math.cos(t)*(.95+seeded(i+187)*.35);
-        santaPositions[i3+1]=-1.15+Math.sin(t)*.22;
-      }
-      santaPositions[i3+2]=(seeded(i+187)-.5)*.25;
-      santaSizes[i]=.72+seeded(i+188)*.95;
-      santaPhases[i]=seeded(i+189);
-      let color;
-      if(i<santaCount*.30) color=new THREE.Color("#FFF5F5");
-      else if(i<santaCount*.48) color=new THREE.Color("#FFF5F5");
-      else if(i<santaCount*.62) color=new THREE.Color("#B72D40");
-      else if(i<santaCount*.78) color=new THREE.Color("#FFD978");
-      else color=new THREE.Color("#FFF5D6");
-      color.toArray(santaColors,i*3);
-    }
-    const santaGeometry=new THREE.BufferGeometry();
-    santaGeometry.setAttribute("position",new THREE.BufferAttribute(santaPositions,3));
-    santaGeometry.setAttribute("aSize",new THREE.BufferAttribute(santaSizes,1));
-    santaGeometry.setAttribute("aColor",new THREE.BufferAttribute(santaColors,3));
-    santaGeometry.setAttribute("aPhase",new THREE.BufferAttribute(santaPhases,1));
-    const santaMaterial=material.clone();
-    santaMaterial.uniforms.uSize.value=.95;
-    santaMaterial.uniforms.uGlow.value=1;
-    const santa=new THREE.Points(santaGeometry,santaMaterial);
-    santa.position.set(-18,8.2,2);
-    santa.visible=false;
-    scene.add(santa);
-
     const letterGeometry=new THREE.PlaneGeometry(2.40,1.48,1,1);
     const letterMaterial=new THREE.MeshBasicMaterial({
       color:0xfff1b8,
@@ -1443,16 +1861,13 @@
       }else if(state==="star"){
         cameraDestination=new THREE.Vector3(0,8.5,isPhone?27:22);
       }else if(state==="explosion"){
-        cameraDestination=new THREE.Vector3(
-          0,
-          isPhonePortrait?7.5:(isPhone?7.2:7),
-          isPhonePortrait?27:(isPhone?24:21)
-        );
+        cameraDestination=new THREE.Vector3(0,5,8);
         controls.target.set(0,5,0);
         controls.enableRotate=true;
         controls.enableZoom=true;
-        controls.enablePan=false;
-        controls.autoRotate=false;
+        controls.enablePan=true;
+        controls.autoRotate=true;
+        controls.autoRotateSpeed=isPhone?.18:.24;
         controls.minDistance=8;
         controls.maxDistance=isPhonePortrait?38:(isPhone?34:30);
       }else{
@@ -1465,6 +1880,10 @@
         controls.minDistance=10;
         controls.maxDistance=isPhonePortrait?46:(isPhone?38:34);
         controls.autoRotate=true;
+        controls.autoRotateSpeed=isPhone?.12:.16;
+      }
+      if(state==="tree"||state==="reformation"){
+        controls.autoRotate=false;
       }
       if(state==="gift") giftOpened=false;
       if(state!=="gift"){
@@ -1521,8 +1940,8 @@
     topStarGeometry.setAttribute("aPhase",new THREE.BufferAttribute(topPhases,1));
     topStarColors=topColors;
     const topStarMaterial=material.clone();
-    topStarMaterial.uniforms.uSize.value=1.08;
-    topStarMaterial.uniforms.uGlow.value=.58;
+    topStarMaterial.uniforms.uSize.value=1.18;
+    topStarMaterial.uniforms.uGlow.value=.72;
     const topStar=new THREE.Points(topStarGeometry,topStarMaterial);
     topStar.position.set(0,9.96,0);
     topStarGeometry.center();
@@ -1543,9 +1962,9 @@
       magicCircleGeometry,
       new THREE.PointsMaterial({
         color:0xffd978,
-        size:.055,
+        size:.07,
         transparent:true,
-        opacity:.82,
+        opacity:.92,
         blending:THREE.AdditiveBlending,
         depthWrite:false
       })
@@ -1585,7 +2004,7 @@
       dustPositions[i*3+1]=seeded(i+40)*18;
       dustPositions[i*3+2]=(seeded(i+80)-.5)*38;
       const depth=(i%dustCount)/dustCount;
-      dustSizes[i]=depth>.72?1.72:depth>.38?.96:.64;
+      dustSizes[i]=depth>.72?2.25:depth>.38?1.25:.82;
       dustPhases[i]=seeded(i+410);
     }
 
@@ -1614,7 +2033,7 @@
         void main(){
           vec4 viewPosition=modelViewMatrix*vec4(position,1.);
           float twinkle=.88+.12*sin(uTime*2.0+position.x*0.3+position.z*0.2);
-          gl_PointSize=aSize*uPixelRatio*twinkle*(13.0/-viewPosition.z);
+          gl_PointSize=aSize*uPixelRatio*twinkle*(16.5/-viewPosition.z);
           gl_Position=projectionMatrix*viewPosition;
         }
       `,
@@ -1643,6 +2062,7 @@
     christmasMusic.loop=true;
     christmasMusic.volume=.55;
     let musicWanted=true;
+    let musicPausedForVisibility=false;
     const soundButton=document.getElementById("soundButton");
 
     async function startChristmasMusic(){
@@ -1728,11 +2148,6 @@
         });
         button.classList.add("active");
         currentShowMode=button.dataset.show;
-        if(button.dataset.show==="santa"){
-          santa.visible=true;
-        }else{
-          santa.visible=false;
-        }
         showToast("Trình diễn: "+button.textContent);
       });
     });
@@ -2124,12 +2539,6 @@
       dustMaterial.uniforms.uTime.value=time;
       topStar.material.uniforms.uTime.value=time;
       topStar.material.uniforms.uSize.value=1.08+.10*Math.sin(time*2.4);
-      santa.material.uniforms.uTime.value=time;
-      if(santa.visible){
-        santa.position.x=-16+((time*.62)%32);
-        santa.position.y=8.2+Math.sin(time*1.1)*.25;
-        santa.rotation.z=-.04+Math.sin(time*.8)*.025;
-      }
       if(letter.visible){
         const elapsed=Math.max(0,time-giftOpeningStartedAt);
         const progress=Math.min(1,elapsed/1.25);
@@ -2230,6 +2639,19 @@
       }
       dustGeometry.attributes.position.needsUpdate=true;
 
+      christmasCharacterModels.forEach(({model,baseRotation,waveArm})=>{
+        if(waveArm){
+          waveArm.rotation.z=-1.10+.22*Math.sin(time*5.2);
+        }
+        if(currentState==="explosion"){
+          const dx=camera.position.x-model.position.x;
+          const dz=camera.position.z-model.position.z;
+          model.rotation.y=Math.atan2(dx,dz);
+        }else{
+          model.rotation.y=baseRotation;
+        }
+      });
+
       controls.update();
       composer.render();
     }
@@ -2260,8 +2682,16 @@
     document.addEventListener("visibilitychange",()=>{
       if(document.hidden){
         clock.stop();
+        musicPausedForVisibility=!christmasMusic.paused;
+        if(musicPausedForVisibility){
+          christmasMusic.pause();
+        }
       }else{
         clock.start();
+        if(musicPausedForVisibility){
+          musicPausedForVisibility=false;
+          startChristmasMusic();
+        }
       }
     });
   </script>
