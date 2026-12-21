@@ -1856,6 +1856,11 @@
           isPhonePortrait?6.0:(isPhone?6.3:7.5),
           isPhonePortrait?38:(isPhone?31:24)
         );
+      }else if(state==="gift"){
+        // Stable, centered view of the gift after the star is tapped.
+        cameraDestination=new THREE.Vector3(0,
+          isPhonePortrait?6.0:7.5,
+          isPhonePortrait?38:(isPhone?31:24));
       }else if(state==="heart"){
         cameraDestination=new THREE.Vector3(0,7.2,isPhone?27:21);
       }else if(state==="star"){
@@ -1882,10 +1887,17 @@
         controls.autoRotate=true;
         controls.autoRotateSpeed=isPhone?.12:.16;
       }
-      if(state==="tree"||state==="reformation"){
+      if(state==="tree"||state==="reformation"||state==="gift"){
         controls.autoRotate=false;
       }
-      if(state==="gift") giftOpened=false;
+      if(state==="gift"){
+        giftOpened=false;
+        letterVisible=false;
+        letter.visible=false;
+        letterHit.visible=false;
+        currentShowMode="none";
+        document.querySelectorAll("[data-show]").forEach(b=>b.classList.remove("active"));
+      }
       if(state!=="gift"){
         letter.visible=false;
         letterHit.visible=false;
@@ -2324,13 +2336,51 @@
     // 12. Mouse interaction
     const pointerWorld=new THREE.Vector3(99,99,99);
     const raycaster=new THREE.Raycaster();
+    // A hollow particle star must also respond when its empty center is tapped.
+    // Use the projected bounds of the star, not individual tiny particles.
+    topStarGeometry.computeBoundingBox();
+    const largeStarBounds=new THREE.Box3().setFromBufferAttribute(
+      new THREE.BufferAttribute(starTargets,3)
+    );
+    const hitCorner=new THREE.Vector3();
+    function hitStar(pointer){
+      const object=topStar.visible?topStar:currentState==="star"?particles:null;
+      if(!object) return false;
+      const bounds=object===topStar?topStarGeometry.boundingBox:largeStarBounds;
+      object.updateWorldMatrix(true,false);
+      camera.updateMatrixWorld();
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(const x of [bounds.min.x,bounds.max.x]){
+        for(const y of [bounds.min.y,bounds.max.y]){
+          for(const z of [bounds.min.z,bounds.max.z]){
+            hitCorner.set(x,y,z).applyMatrix4(object.matrixWorld).project(camera);
+            minX=Math.min(minX,hitCorner.x);maxX=Math.max(maxX,hitCorner.x);
+            minY=Math.min(minY,hitCorner.y);maxY=Math.max(maxY,hitCorner.y);
+          }
+        }
+      }
+      const rect=canvas.getBoundingClientRect();
+      const padX=24/rect.width,padY=24/rect.height;
+      return pointer.x>=minX-padX && pointer.x<=maxX+padX &&
+             pointer.y>=minY-padY && pointer.y<=maxY+padY;
+    }
+    function canvasPointer(event){
+      const rect=canvas.getBoundingClientRect();
+      return new THREE.Vector2(
+        (event.clientX-rect.left)/rect.width*2-1,
+        1-(event.clientY-rect.top)/rect.height*2
+      );
+    }
 
     canvas.addEventListener("pointermove",event=>{
-      const pointer=new THREE.Vector2(
-        event.clientX/innerWidth*2-1,
-        -(event.clientY/innerHeight*2-1)
-      );
+      const pointer=canvasPointer(event);
       raycaster.setFromCamera(pointer,camera);
+      // The star is decorative: no clickable cursor or particle reaction.
+      if(hitStar(pointer)){
+        canvas.style.cursor="default";
+        pointerWorld.set(99,99,99);
+        return;
+      }
       if(letterHit.visible && (
         raycaster.intersectObject(letterHit).length ||
         raycaster.intersectObject(letter).length
@@ -2352,7 +2402,11 @@
 
     let pointerStartPoint=null;
     canvas.addEventListener("pointerdown",event=>{
-      pointerStartPoint={x:event.clientX,y:event.clientY};
+      if(!event.isPrimary || event.button!==0){
+        pointerStartPoint=null;
+        return;
+      }
+      pointerStartPoint={x:event.clientX,y:event.clientY,id:event.pointerId};
     });
     canvas.addEventListener("pointercancel",()=>{
       pointerStartPoint=null;
@@ -2362,7 +2416,7 @@
     });
 
     canvas.addEventListener("pointerup",event=>{
-      if(!pointerStartPoint){
+      if(!pointerStartPoint || pointerStartPoint.id!==event.pointerId){
         return;
       }
       const moved=Math.hypot(
@@ -2374,10 +2428,7 @@
         return;
       }
 
-      const pointer=new THREE.Vector2(
-        event.clientX/innerWidth*2-1,
-        -(event.clientY/innerHeight*2-1)
-      );
+      const pointer=canvasPointer(event);
       raycaster.setFromCamera(pointer,camera);
 
       if(letterHit.visible && (
@@ -2388,18 +2439,10 @@
         return;
       }
 
-      if(topStar.visible && raycaster.intersectObject(topStar).length){
-        if(currentState==="gift"){
-          setState("tree");
-          showToast("Cây thông đã khôi phục");
-        }else{
-          setState("gift");
-          showToast("Cây thông biến thành hộp quà Noel");
-        }
-        return;
-      }
+      if(hitStar(pointer)) return; // Decorative star: clicking does nothing.
 
       if(currentState==="gift"){
+        if(giftOpened) return;
         const giftCenter=new THREE.Vector3(0,3.4,0).project(camera);
         const screenDistance=Math.hypot(
           pointer.x-giftCenter.x,
@@ -2418,7 +2461,8 @@
       }
     });
 
-    canvas.addEventListener("dblclick",()=>{
+    canvas.addEventListener("dblclick",event=>{
+      if(currentState==="gift" || hitStar(canvasPointer(event))) return;
       setState(
         currentState==="explosion"
           ? "reformation"
@@ -2613,7 +2657,7 @@
         const dz=positionArray[i3+2]-pointerWorld.z;
         const distance=Math.sqrt(dx*dx+dz*dz);
 
-        if(currentState!=="star" && distance<1.8){
+        if(currentState!=="star" && currentState!=="gift" && distance<1.8){
           positionArray[i3]+=dx*(1.8-distance)*.012;
           positionArray[i3+2]+=dz*(1.8-distance)*.012;
         }
