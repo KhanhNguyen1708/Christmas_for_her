@@ -172,7 +172,9 @@
       inset:0;
       display:grid;
       place-items:center;
-      background:radial-gradient(circle at 50% 50%,#10243a 0,#030711 68%,#01030a 100%);
+      background:
+        linear-gradient(rgba(255,248,230,.08),rgba(255,248,230,.28)),
+        url("Wallpaper.png") center 52%/cover no-repeat;
       transition:opacity 1s,visibility 1s;
     }
 
@@ -183,30 +185,44 @@
     }
 
     .intro-stars {
-      position:absolute;
-      inset:0;
-      opacity:.7;
-      background-image:radial-gradient(circle,#fff 0 1px,transparent 1.5px);
-      background-size:58px 58px;
-      mask-image:radial-gradient(circle,#000 10%,transparent 74%);
+      display:none;
     }
 
     .intro-content {
       position:relative;
+      width:min(90vw,560px);
+      margin-top:-8vh;
+      padding:24px 28px 26px;
+      border:1px solid rgba(111,36,31,.16);
+      border-radius:28px;
+      background:rgba(255,250,237,.88);
+      box-shadow:0 18px 55px rgba(79,38,28,.18);
+      color:#6f241f;
       text-align:center;
+      backdrop-filter:blur(10px);
       animation:introIn 1.4s .4s both;
+    }
+
+    .intro-eyebrow {
+      display:block;
+      margin-bottom:8px;
+      color:#a26132;
+      font:700 11px/1.2 Arial,sans-serif;
+      letter-spacing:.22em;
     }
 
     .intro-content h1 {
       margin:0;
-      font-size:clamp(30px,6vw,72px);
-      letter-spacing:.1em;
-      text-shadow:0 0 35px rgba(230,196,119,.32);
+      color:#762820;
+      font-size:clamp(30px,5vw,54px);
+      line-height:1.05;
+      letter-spacing:.08em;
+      text-shadow:none;
     }
 
     .intro-content p {
       margin:12px 0 28px;
-      color:var(--gold);
+      color:#7a4b3c;
       font:italic 18px Georgia,serif;
     }
 
@@ -214,6 +230,19 @@
       display:flex;
       justify-content:center;
       gap:10px;
+    }
+
+    #intro .gold-button {
+      border:0;
+      background:#8b2f29;
+      color:#fff9ea;
+      box-shadow:0 8px 22px rgba(111,36,31,.22);
+    }
+
+    #intro .ghost-button {
+      border-color:rgba(111,36,31,.28);
+      background:rgba(255,255,255,.38);
+      color:#762820;
     }
 
     @keyframes introIn {
@@ -582,6 +611,12 @@
     }
 
     @media(max-width:620px) {
+      #intro {
+        background:
+          linear-gradient(rgba(255,248,230,.08),rgba(255,248,230,.28)),
+          url("Phone.png") center/cover no-repeat;
+      }
+
       .topbar { height:58px; padding:7px 8px; }
       .brand strong { font-size:9px; letter-spacing:.14em; }
       .brand span { display:none; }
@@ -632,7 +667,9 @@
       .cinematic-title { top:70px; }
       .cinematic-title strong { font-size:34px; }
       .cinematic-title .promise { display:none; }
+      .intro-content { margin-top:-12vh; padding:22px 18px; border-radius:24px; }
       .intro-content h1 { max-width:280px; margin-inline:auto; font-size:34px; line-height:1.12; }
+      .intro-content p { margin:10px 0 22px; font-size:16px; }
       .intro-actions { width:calc(100vw - 24px); }
       .intro-actions button { min-height:48px; flex:1; }
       .modal-card { width:calc(100vw - 24px); margin:12px; padding:18px; }
@@ -656,11 +693,8 @@
   <section id="intro">
     <div class="intro-stars"></div>
     <div class="intro-content">
-      <h1>ENCHANTED PARTICLE TREE</h1>
-      <p>Touch the Magic</p>
       <div class="intro-actions">
         <button class="gold-button" id="beginButton">Bắt đầu phép màu</button>
-        <button class="ghost-button" id="skipButton">Bỏ qua giới thiệu</button>
       </div>
     </div>
   </section>
@@ -714,8 +748,8 @@
       <div class="button-grid">
         <button class="state-button active" data-state="tree">Cây thông</button>
         <button class="state-button" data-state="galaxy">Cẩm Tú</button>
-        <button class="state-button" data-state="heart">Trái tim tình yêu</button>
-        <button class="state-button" data-state="star">Ngôi sao Giáng sinh</button>
+        <button class="state-button" data-state="heart">Trái tim</button>
+        <button class="state-button" data-state="star">Ngôi sao</button>
         <button class="state-button" data-state="explosion">Bùng nổ</button>
         <button class="state-button" data-state="reformation">Tái tạo cây</button>
         <!-- <button class="state-button" data-state="gift">Hộp quà Noel</button> -->
@@ -1441,8 +1475,7 @@
       particles.rotation.z=0;
       applyTheme(currentTheme);
       topStar.visible=(state==="tree"||state==="reformation");
-      giftGroup.visible=(state==="tree"||state==="reformation");
-      magicCircle.visible=giftGroup.visible;
+      magicCircle.visible=(state==="tree"||state==="reformation");
 
       document.querySelectorAll("[data-state]").forEach(button=>{
         button.classList.toggle("active",button.dataset.state===state);
@@ -1496,134 +1529,6 @@
     topStar.frustumCulled=false;
     scene.add(topStar);
 
-    // Premium gift boxes beneath the particle tree.
-    const giftGroup=new THREE.Group();
-    scene.add(giftGroup);
-
-    const giftColors=[
-      {box:0xb72d40,ribbon:0xffdf78},
-      {box:0x145a43,ribbon:0xe6c477},
-      {box:0x7f1f32,ribbon:0xfff1b8},
-      {box:0xa68a3a,ribbon:0xb72d40}
-    ];
-    const giftBoxes=[];
-
-    function createGiftBox(x,z,scale,styleIndex){
-      const palette=giftColors[styleIndex%giftColors.length];
-      const gift=new THREE.Group();
-
-      const box=new THREE.Mesh(
-        new THREE.BoxGeometry(1.18*scale,.82*scale,.95*scale),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.box,
-          roughness:.14,
-          metalness:.26,
-          clearcoat:1,
-          clearcoatRoughness:.10,
-          envMapIntensity:1.35
-        })
-      );
-      box.position.y=.41*scale;
-      box.castShadow=true;
-      gift.add(box);
-
-      const lid=new THREE.Mesh(
-        new THREE.BoxGeometry(1.28*scale,.15*scale,1.05*scale),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.box,
-          roughness:.18,
-          metalness:.24,
-          clearcoat:.82
-        })
-      );
-      lid.position.y=.90*scale;
-      lid.name="giftLid";
-      lid.castShadow=true;
-      lid.userData.closedY=lid.position.y;
-      gift.add(lid);
-
-      const ribbonV=new THREE.Mesh(
-        new THREE.BoxGeometry(.16*scale,.92*scale,1.03*scale),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.ribbon,
-          roughness:.18,
-          metalness:.62,
-          clearcoat:.45
-        })
-      );
-      ribbonV.position.y=.48*scale;
-      gift.add(ribbonV);
-
-      const ribbonH=new THREE.Mesh(
-        new THREE.BoxGeometry(1.26*scale,.12*scale,.16*scale),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.ribbon,
-          roughness:.18,
-          metalness:.62,
-          clearcoat:.45
-        })
-      );
-      ribbonH.position.y=.92*scale;
-      gift.add(ribbonH);
-
-      const bowLeft=new THREE.Mesh(
-        new THREE.TorusGeometry(.30*scale,.065*scale,10,24,Math.PI*1.55),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.ribbon,
-          roughness:.16,
-          metalness:.68,
-          clearcoat:.62
-        })
-      );
-      bowLeft.position.set(-.25*scale,1.08*scale,.02);
-      bowLeft.rotation.z=.18;
-      gift.add(bowLeft);
-
-      const bowRight=bowLeft.clone();
-      bowRight.position.x=.25*scale;
-      bowRight.rotation.z=-.18;
-      bowRight.rotation.y=Math.PI;
-      gift.add(bowRight);
-
-      const knot=new THREE.Mesh(
-        new THREE.IcosahedronGeometry(.11*scale,2),
-        new THREE.MeshPhysicalMaterial({
-          color:palette.ribbon,
-          roughness:.10,
-          metalness:.72,
-          clearcoat:1,
-          envMapIntensity:1.6
-        })
-      );
-      knot.position.set(0,1.10*scale,.02);
-      gift.add(knot);
-
-      const tailGeometry=new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0,1.04*scale,.03),
-        new THREE.Vector3(.20*scale,.82*scale,.06),
-        new THREE.Vector3(.31*scale,.66*scale,.08)
-      ]);
-      gift.add(new THREE.Line(
-        tailGeometry,
-        new THREE.LineBasicMaterial({
-          color:palette.ribbon,
-          transparent:true,
-          opacity:.92
-        })
-      ));
-
-      gift.position.set(x,.05,z);
-      gift.userData.giftIndex=styleIndex;
-      gift.userData.open=false;
-      giftBoxes.push(gift);
-      giftGroup.add(gift);
-    }
-
-    createGiftBox(-3.15,2.15,.82,0);
-    createGiftBox(2.95,2.05,.78,1);
-    createGiftBox(-1.25,3.15,.68,2);
-    createGiftBox(1.22,3.28,.72,3);
-
     const magicCirclePositions=new Float32Array(520*3);
     for(let i=0;i<520;i++){
       const angle=i/520*Math.PI*2;
@@ -1647,29 +1552,6 @@
     );
     magicCircle.position.y=.04;
     scene.add(magicCircle);
-
-    const giftDustPositions=new Float32Array(220*3);
-    for(let i=0;i<220;i++){
-      const angle=seeded(i+700)*Math.PI*2;
-      const radius=1.8+seeded(i+701)*4.5;
-      giftDustPositions[i*3]=Math.cos(angle)*radius;
-      giftDustPositions[i*3+1]=.35+seeded(i+702)*2.8;
-      giftDustPositions[i*3+2]=Math.sin(angle)*radius*.72;
-    }
-    const giftDustGeometry=new THREE.BufferGeometry();
-    giftDustGeometry.setAttribute("position",new THREE.BufferAttribute(giftDustPositions,3));
-    const giftDust=new THREE.Points(
-      giftDustGeometry,
-      new THREE.PointsMaterial({
-        color:0xffdf78,
-        size:.045,
-        transparent:true,
-        opacity:.58,
-        blending:THREE.AdditiveBlending,
-        depthWrite:false
-      })
-    );
-    giftGroup.add(giftDust);
 
     const meteorLines=[];
     for(let i=0;i<3;i++){
@@ -1788,11 +1670,6 @@
     });
 
     document.getElementById("beginButton").addEventListener("click",()=>{
-      document.getElementById("intro").classList.add("hidden");
-      startChristmasMusic();
-    });
-
-    document.getElementById("skipButton").addEventListener("click",()=>{
       document.getElementById("intro").classList.add("hidden");
       startChristmasMusic();
     });
@@ -2096,25 +1973,6 @@
         return;
       }
 
-      if(giftGroup.visible){
-        const giftHits=raycaster.intersectObjects(giftBoxes,true);
-        if(giftHits.length){
-          let hit=giftHits[0].object;
-          while(hit.parent&&!giftBoxes.includes(hit)){
-            hit=hit.parent;
-          }
-          if(giftBoxes.includes(hit)){
-            const lid=hit.getObjectByName("giftLid");
-            if(lid&&!hit.userData.open){
-              hit.userData.open=true;
-              lid.userData.openProgress=0;
-            }
-            openGiftModal(false);
-            showToast("Một lời chúc đã xuất hiện");
-            return;
-          }
-        }
-      }
       if(topStar.visible && raycaster.intersectObject(topStar).length){
         if(currentState==="gift"){
           setState("tree");
@@ -2251,17 +2109,6 @@
         meteor.material.opacity=cycle>.08&&cycle<.72?
           Math.sin((cycle-.08)/.64*Math.PI)*.72:0;
       });
-
-        giftBoxes.forEach(gift=>{
-          const lid=gift.getObjectByName("giftLid");
-          if(gift.userData.open&&lid){
-            lid.userData.openProgress=Math.min(1,(lid.userData.openProgress||0)+.018);
-            const progress=lid.userData.openProgress;
-            const eased=1-Math.pow(1-progress,3);
-            lid.rotation.x=-1.05*eased;
-            lid.position.y=lid.userData.closedY+.28*eased;
-          }
-        });
 
       if(cameraDestination){
         camera.position.lerp(cameraDestination,.035);
