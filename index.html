@@ -576,24 +576,6 @@
 
     .modal.open { display:grid; }
 
-    /* Keep dialog taps native and independent of the canvas gestures. */
-    .modal { touch-action:manipulation; }
-    .modal button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-    @media (hover:none) and (pointer:coarse) {
-      /* Avoid costly live blur over the animated WebGL scene on phones. */
-      .modal {
-        -webkit-backdrop-filter:none;
-        backdrop-filter:none;
-        background:rgba(54,23,25,.58);
-      }
-      #olafModal { background:rgba(25,15,15,.78); }
-      #giftModal .modal-card {
-        max-height:calc(100vh - 24px);
-        max-height:calc(100dvh - 24px);
-        overflow:auto;
-      }
-    }
-
     .modal-card {
       width:min(420px,calc(100vw - 32px));
       border:1px solid var(--line);
@@ -603,61 +585,6 @@
       color:var(--ink);
       box-shadow:0 18px 55px rgba(111,36,31,.22);
     }
-
-    #olafModal {
-      z-index:65;
-      background:rgba(25,15,15,.72);
-      padding:12px;
-    }
-    #olafModal .modal-card {
-      width:min(820px,100%);
-      max-height:calc(100dvh - 24px);
-      overflow:auto;
-      padding:clamp(12px,3vw,22px);
-      font-family:"Segoe UI",sans-serif;
-    }
-    #olafModal .olaf-heading {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:12px;
-    }
-    #olafModal h2 { font-size:clamp(18px,3vw,25px); }
-    #olafClose { min-width:44px; min-height:44px; }
-    #olafVideo {
-      display:block;
-      width:100%;
-      max-height:68vh;
-      max-height:68dvh;
-      background:#171313;
-      border-radius:12px;
-      object-fit:contain;
-    }
-    #olafMessage { font-size:14px; line-height:1.5; margin:12px 0 0; }
-    #olafMessage[hidden] { display:none; }
-
-    #greetingModal .modal-card {
-      text-align:center;
-      max-height:calc(100dvh - 28px);
-      overflow:auto;
-      font-family:"Segoe UI",sans-serif;
-    }
-    #greetingText {
-      margin:18px 0;
-      color:var(--ink);
-      font-size:clamp(17px,4vw,22px);
-      line-height:1.65;
-      white-space:pre-wrap;
-      overflow-wrap:anywhere;
-    }
-    #greetingHelp {
-      color:var(--ink-soft);
-      font-size:13px;
-      line-height:1.5;
-    }
-    #greetingModal .modal-actions { justify-content:center; flex-wrap:wrap; }
-    #greetingFile[hidden],#greetingHelp[hidden] { display:none; }
 
     #giftModal .modal-card {
       width:min(720px,calc(100vw - 24px));
@@ -1000,29 +927,6 @@
     </div>
   </div>
 
-  <div class="modal" id="greetingModal" role="dialog" aria-modal="true" aria-labelledby="greetingTitle">
-    <div class="modal-card">
-      <h2 id="greetingTitle">🎁 Lời chúc Giáng sinh</h2>
-      <p id="greetingText" role="status" aria-live="polite"></p>
-      <p id="greetingHelp" hidden>Chọn tệp Chuc.txt nếu đang mở HTML trực tiếp hoặc tệp chưa tải được.</p>
-      <input type="file" id="greetingFile" accept=".txt,text/plain" aria-label="Chọn tệp Chuc.txt" hidden>
-      <div class="modal-actions">
-        <button type="button" class="ghost-button" id="greetingClose">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="olafModal" role="dialog" aria-modal="true" aria-labelledby="olafTitle">
-    <div class="modal-card">
-      <div class="olaf-heading">
-        <h2 id="olafTitle">Giáng sinh cùng Olaf</h2>
-        <button type="button" class="ghost-button" id="olafClose" aria-label="Đóng video">✕</button>
-      </div>
-      <video id="olafVideo" controls playsinline preload="none" aria-label="Video Olaf"></video>
-      <p id="olafMessage" role="status" hidden></p>
-    </div>
-  </div>
-
   <div id="flash"></div>
   <div class="toast" id="toast"></div>
 
@@ -1156,7 +1060,6 @@
       clearcoat:.18
     });
 
-    const groundGiftModels=[];
     function addGift(x,z,size,color=giftMaterial){
       const gift=new THREE.Group();
       const box=new THREE.Mesh(new THREE.BoxGeometry(size,size*.78,size*.78),color);
@@ -1180,7 +1083,6 @@
       gift.position.set(x,size*.39,z);
       gift.rotation.y=(x<0 ? -.18 : .16);
       christmasDecor.add(gift);
-      groundGiftModels.push(gift);
     }
 
     addGift(-4.2,2.2,1.35);
@@ -1329,7 +1231,6 @@
         baseRotation:-.24,
         waveArm
       });
-      return snowman;
     }
 
     function addSanta(x,z,scale=1){
@@ -1431,244 +1332,10 @@
       santaModel.rotation.y=.16;
       christmasDecor.add(santaModel);
       christmasCharacterModels.push({model:santaModel,baseRotation:.16});
-      return santaModel;
     }
 
-    const snowmanModel=addSnowman(-5.4,3.7,.82);
-    const groundSantaModel=addSanta(5.1,3.6,.82);
-
-    // Santa's fly-by: all models are generated locally using Three.js.
-    const sleighFlight=new THREE.Group();
-    sleighFlight.visible=false;
-    scene.add(sleighFlight);
-    const sleighRed=new THREE.MeshPhysicalMaterial({color:0xa51e2a,roughness:.28,metalness:.18,clearcoat:.8});
-    const sleighGold=new THREE.MeshStandardMaterial({color:0xf0b847,metalness:.62,roughness:.26,emissive:0x8a420b,emissiveIntensity:.24});
-    const sleighWood=new THREE.MeshStandardMaterial({color:0x6f241f,roughness:.65});
-    const deerBrown=new THREE.MeshStandardMaterial({color:0xad6938,roughness:.82});
-    const deerCream=new THREE.MeshStandardMaterial({color:0xffe1b6,roughness:.85});
-    const deerDark=new THREE.MeshStandardMaterial({color:0x4d2e20,roughness:.76});
-    const deerNose=new THREE.MeshStandardMaterial({color:0xc8192d,emissive:0xd9202e,emissiveIntensity:.55});
-    const sleighWhite=new THREE.MeshStandardMaterial({color:0xfff7df,roughness:.85});
-
-    function flightMesh(parent,geo,mat,x=0,y=0,z=0){
-      const m=new THREE.Mesh(geo,mat);
-      m.position.set(x,y,z);
-      parent.add(m);
-      return m;
-    }
-    function flightSphere(parent,mat,x,y,z,sx,sy,sz){
-      const mesh=flightMesh(parent,new THREE.SphereGeometry(1,18,12),mat,x,y,z);
-      mesh.scale.set(sx,sy,sz);
-      return mesh;
-    }
-    function flightTube(parent,coords,mat,r=.045){
-      const curve=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));
-      return flightMesh(parent,new THREE.TubeGeometry(curve,32,r,8,false),mat);
-    }
-
-    // Curved red sleigh with two sculpted side panels and golden curled runners.
-    const sleigh=new THREE.Group();
-    sleighFlight.add(sleigh);
-    const side=new THREE.Shape();
-    side.moveTo(-1.82,.30);
-    side.quadraticCurveTo(-2.05,1.66,-1.63,1.72);
-    side.quadraticCurveTo(-1.22,1.58,-.92,.89);
-    side.quadraticCurveTo(-.36,.68,.65,.78);
-    side.quadraticCurveTo(1.04,.84,1.43,1.36);
-    side.quadraticCurveTo(1.72,1.69,1.91,1.47);
-    side.quadraticCurveTo(1.91,.62,1.43,.36);
-    side.quadraticCurveTo(0,.14,-1.82,.30);
-    side.closePath();
-    const sideGeo=new THREE.ExtrudeGeometry(side,{depth:.10,bevelEnabled:true,bevelThickness:.055,bevelSize:.055,bevelSegments:3,curveSegments:20});
-    for(const z of [-.67,.57]){
-      flightMesh(sleigh,sideGeo,sleighRed,0,0,z);
-      flightTube(sleigh,[[-1.82,1.57,z+.05],[-1.63,1.72,z+.05],[-1.03,.96,z+.05],[-.40,.77,z+.05],[.65,.80,z+.05],[1.45,1.40,z+.05],[1.78,1.53,z+.05]],sleighGold,.046);
-      flightTube(sleigh,[[-1.72,.35,z+.05],[-.85,.26,z+.05],[.70,.26,z+.05],[1.45,.37,z+.05],[1.82,.84,z+.05]],sleighGold,.037);
-      flightTube(sleigh,[[-1.94,-.12,z],[-1.55,-.32,z],[-.40,-.36,z],[1.10,-.35,z],[1.82,-.17,z],[2.08,.16,z],[2.02,.39,z],[1.78,.44,z]],sleighGold,.074);
-      for(const x of [-1.15,1.0]){
-        flightMesh(sleigh,new THREE.CylinderGeometry(.052,.065,.57,10),sleighGold,x,-.03,z);
-      }
-    }
-    flightMesh(sleigh,new THREE.BoxGeometry(3.12,.20,1.22),sleighWood,-.05,.38,0);
-    const back=flightMesh(sleigh,new THREE.BoxGeometry(.17,1.08,1.25),sleighRed,-1.58,.98,0);
-    back.rotation.z=.15;
-    flightMesh(sleigh,new THREE.BoxGeometry(1.05,.20,1.15),sleighRed,-.63,.80,0);
-    flightMesh(sleigh,new THREE.BoxGeometry(.91,.16,1.05),sleighWhite,-.63,.94,0);
-    // A smaller copy of the user's existing Santa, seated facing travel direction.
-    const flyingSanta=groundSantaModel.clone(true);
-    flyingSanta.position.set(-.61,.89,0);
-    flyingSanta.scale.setScalar(.49);
-    flyingSanta.rotation.set(0,Math.PI/2,0);
-    sleigh.add(flyingSanta);
-
-    // Presents secured in the back of the sleigh.
-    const giftColors=[0x315b43,0xb72d40,0xe2b85e];
-    for(let i=0;i<3;i++){
-      const size=.39+i*.05;
-      const gift=new THREE.Group();
-      gift.position.set(-1.25+(i%2)*.32,.59+size/2,i===2?0:(i===0?-.36:.34));
-      if(i===2) gift.position.y+=.33;
-      gift.rotation.y=i*.19;
-      sleigh.add(gift);
-      const paper=new THREE.MeshStandardMaterial({color:giftColors[i],roughness:.55});
-      flightMesh(gift,new THREE.BoxGeometry(size,size,size),paper);
-      flightMesh(gift,new THREE.BoxGeometry(size+.025,.065,size+.025),sleighGold,0,size*.22,0);
-      flightMesh(gift,new THREE.BoxGeometry(.08,size+.025,size+.035),sleighGold);
-      flightMesh(gift,new THREE.BoxGeometry(size+.035,size+.025,.08),sleighGold);
-    }
-
-    // Two lightweight stylised reindeer, articulated legs and curved antlers.
-    const flightDeer=[];
-    function makeFlightDeer(x,z,rudolph){
-      const deer=new THREE.Group();
-      deer.position.set(x,.48,z);
-      sleighFlight.add(deer);
-      flightSphere(deer,deerBrown,0,.55,0,.73,.40,.30);
-      flightSphere(deer,deerCream,.15,.34,0,.48,.20,.275);
-      const neck=flightSphere(deer,deerBrown,.53,.88,0,.27,.60,.25);
-      neck.rotation.z=-.30;
-      flightSphere(deer,deerBrown,.80,1.25,0,.34,.30,.25);
-      flightSphere(deer,deerCream,1.03,1.17,0,.29,.18,.20);
-      flightSphere(deer,rudolph?deerNose:deerDark,1.24,1.17,0,.125,.12,.125);
-      for(const side of [-1,1]){
-        flightSphere(deer,deerDark,.91,1.33,side*.218,.049,.058,.029);
-        const ear=flightSphere(deer,deerBrown,.53,1.39,side*.29,.17,.09,.10);
-        ear.rotation.z=.5;
-        flightTube(deer,[[.65,1.44,side*.14],[.56,1.77,side*.22],[.37,2.02,side*.30],[.48,2.22,side*.35]],deerDark,.039);
-        flightTube(deer,[[.56,1.75,side*.22],[.83,1.88,side*.30],[.91,2.05,side*.32]],deerDark,.033);
-        flightTube(deer,[[.42,1.96,side*.28],[.19,2.10,side*.30]],deerDark,.029);
-      }
-      const collar=flightMesh(deer,new THREE.TorusGeometry(.30,.055,8,26),sleighRed,.50,.76,0);
-      collar.rotation.y=Math.PI/2;
-      flightSphere(deer,sleighGold,.53,.66,.30,.09,.10,.09);
-      const tail=flightSphere(deer,deerCream,-.75,.65,0,.25,.105,.105);
-      tail.rotation.z=-.36;
-      const legs=[];
-      for(const fore of [-1,1]) for(const side of [-1,1]){
-        const leg=new THREE.Group();
-        leg.position.set(fore*.43,.36,side*.22);
-        flightMesh(leg,new THREE.CylinderGeometry(.08,.052,.53,12),deerBrown,0,-.25,0);
-        flightMesh(leg,new THREE.BoxGeometry(.17,.16,.16),deerDark,.045,-.54,0);
-        deer.add(leg);
-        legs.push(leg);
-      }
-      flightDeer.push({deer,legs,phase:x});
-    }
-    makeFlightDeer(3.38,-.22,false);
-    makeFlightDeer(5.55,.12,true);
-    flightTube(sleighFlight,[[1.15,.95,.45],[2.05,.76,.34],[3.3,1.14,.08],[4.4,1.04,.25],[5.48,1.19,.36]],sleighGold,.026);
-    flightTube(sleighFlight,[[1.15,.95,-.45],[2.05,.76,-.34],[3.3,1.14,-.52],[4.4,1.04,-.25],[5.48,1.19,-.12]],sleighGold,.026);
-
-    // A soft, round stardust trail, created without external images.
-    const sparkleCanvas=document.createElement("canvas");
-    sparkleCanvas.width=sparkleCanvas.height=64;
-    const sparkleCtx=sparkleCanvas.getContext("2d");
-    const sparkleGradient=sparkleCtx.createRadialGradient(32,32,1,32,32,32);
-    sparkleGradient.addColorStop(0,"rgba(255,255,255,1)");
-    sparkleGradient.addColorStop(.18,"rgba(255,235,165,1)");
-    sparkleGradient.addColorStop(.52,"rgba(255,190,71,.38)");
-    sparkleGradient.addColorStop(1,"rgba(255,190,71,0)");
-    sparkleCtx.fillStyle=sparkleGradient;
-    sparkleCtx.fillRect(0,0,64,64);
-    const trailCount=100;
-    const flightTrailPositions=new Float32Array(trailCount*3);
-    const flightTrailGeo=new THREE.BufferGeometry();
-    flightTrailGeo.setAttribute("position",new THREE.BufferAttribute(flightTrailPositions,3));
-    flightTrailGeo.setDrawRange(0,0);
-    const flightTrail=new THREE.Points(flightTrailGeo,new THREE.PointsMaterial({
-      color:0xffbf49,map:new THREE.CanvasTexture(sparkleCanvas),size:.23,
-      transparent:true,opacity:.85,depthWrite:false,blending:THREE.NormalBlending
-    }));
-    flightTrail.visible=false;
-    flightTrail.frustumCulled=false;
-    scene.add(flightTrail);
-
-    const flightRight=new THREE.Vector3();
-    const flightForward=new THREE.Vector3();
-    const flightSample=new THREE.Vector3();
-    const flightTangent=new THREE.Vector3();
-    let flightStarted=-1,flightSpan=20,flightHeight=7.0,flightFront=5.2,flightScale=1;
-    const flightDuration=6.2;
-    const automaticSleighDelay=30000;
-    let automaticSleighDue=Infinity;
-    function scheduleAutomaticSleigh(){
-      if(automaticSleighDue===Infinity){
-        automaticSleighDue=performance.now()+automaticSleighDelay;
-      }
-    }
-    function checkAutomaticSleigh(){
-      const now=performance.now();
-      if(now<automaticSleighDue || flightStarted>=0 ||
-         document.hidden || document.querySelector(".modal.open")) return;
-      // Repeat every 10 seconds from the actual start of each flight.
-      // No accumulated or overlapping flights after a hidden tab or open dialog.
-      startSleighFlight();
-      automaticSleighDue=now+automaticSleighDelay;
-    }
-    function sampleSleighPath(t,out){
-      // World-space arc across the front of the tree, aligned to the viewer.
-      return out.copy(flightRight).multiplyScalar((t*2-1)*flightSpan)
-        .addScaledVector(flightForward,flightFront+Math.sin(t*Math.PI)*.4)
-        .setY(flightHeight+Math.sin(t*Math.PI)*1.8);
-    }
-    function stopSleighFlight(){
-      flightStarted=-1;
-      sleighFlight.visible=false;
-      flightTrail.visible=false;
-      flightTrailGeo.setDrawRange(0,0);
-    }
-    function startSleighFlight(){
-      if(flightStarted>=0) return;
-      flightForward.set(camera.position.x,0,camera.position.z);
-      if(flightForward.lengthSq()<.001) flightForward.set(0,0,1);
-      flightForward.normalize();
-      flightRight.set(flightForward.z,0,-flightForward.x);
-      const distance=Math.max(9,Math.hypot(camera.position.x,camera.position.z));
-      flightFront=Math.min(5.2,distance*.33);
-      const viewWidth=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*
-        Math.max(6,distance-flightFront)*camera.aspect;
-      flightScale=innerWidth<=620?.62:.9;
-      flightSpan=Math.max(11,viewWidth+8*flightScale);
-      flightHeight=6.5;
-      sleighFlight.scale.setScalar(flightScale);
-      flightStarted=performance.now()/1000;
-      sleighFlight.visible=true;
-      flightTrail.visible=true;
-      sampleSleighPath(0,sleighFlight.position);
-      sleighFlight.rotation.set(0,-Math.atan2(flightRight.z,flightRight.x),0);
-      flightTrailGeo.setDrawRange(0,0);
-    }
-    function updateSleighFlight(){
-      if(flightStarted<0) return;
-      const elapsed=performance.now()/1000-flightStarted;
-      const t=Math.min(1,elapsed/flightDuration);
-      if(t>=1){stopSleighFlight();return;}
-      sampleSleighPath(t,sleighFlight.position);
-      sampleSleighPath(Math.min(1,t+.004),flightTangent);
-      flightTangent.sub(sleighFlight.position);
-      sleighFlight.rotation.y=-Math.atan2(flightTangent.z,flightTangent.x);
-      sleighFlight.rotation.z=.08*Math.cos(t*Math.PI)+.018*Math.sin(elapsed*5);
-      for(const {deer,legs,phase} of flightDeer){
-        deer.position.y=.48+.075*Math.sin(elapsed*7+phase);
-        for(let i=0;i<legs.length;i++) legs[i].rotation.z=.40*Math.sin(elapsed*8+phase+(i%2+i/2)*Math.PI);
-      }
-      const drawn=Math.min(trailCount,Math.floor(t*flightDuration*100)+1);
-      for(let i=0;i<drawn;i++){
-        const age=i/(trailCount-1)*1.05;
-        const prevT=Math.max(0,t-age/flightDuration);
-        sampleSleighPath(prevT,flightSample);
-        flightSample.addScaledVector(flightRight,-2.05*flightScale);
-        flightSample.addScaledVector(flightForward,Math.sin(i*2.13+elapsed*3)*age*.48);
-        flightSample.y+=.18+Math.cos(i*5.3+elapsed*2)*age*.45-age*.6;
-        flightTrailPositions[i*3]=flightSample.x;
-        flightTrailPositions[i*3+1]=flightSample.y;
-        flightTrailPositions[i*3+2]=flightSample.z;
-      }
-      flightTrailGeo.setDrawRange(0,drawn);
-      flightTrailGeo.attributes.position.needsUpdate=true;
-    }
-
-
+    addSnowman(-5.4,3.7,.82);
+    addSanta(5.1,3.6,.82);
 
     const camera = new THREE.PerspectiveCamera(
       isPhonePortrait ? 50 : (isPhone ? 44 : 38),
@@ -1734,13 +1401,6 @@
     const sizes = new Float32Array(particleCount);
     const colors = new Float32Array(particleCount*3);
     const phases = new Float32Array(particleCount);
-    const giftColorIndex = new Uint8Array(particleCount);
-    const giftLidMask = new Uint8Array(particleCount);
-    const giftSizesBackup = new Float32Array(particleCount);
-    const giftPalette = [
-      "#A91D3C", "#D93C56", "#F36979", "#74142D",
-      "#B77B2A", "#F6CA65", "#FFF1BC", "#E98F38"
-    ].map(hex=>new THREE.Color(hex));
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
@@ -1866,9 +1526,13 @@
         if(i%8===0) group=1;
         if(i%37===0) group=2;
         if(i%53===0) group=3;
-        const color=currentState==="gift"
-          ? giftPalette[giftColorIndex[i]]
-          : palette[group];
+        if(currentState==="gift"){
+          if(i<particleCount*.62) group=3;
+          else if(i<particleCount*.78) group=1;
+          else if(i<particleCount*.92) group=1;
+          else group=2;
+        }
+        const color=palette[group];
         colors[i*3]=color.r;
         colors[i*3+1]=color.g;
         colors[i*3+2]=color.b;
@@ -2045,134 +1709,77 @@
       }
     }
 
-    // Luxury ruby gift: a rounded box, separate lid, gold silk ribbons and sculpted bow.
     function createParticleGiftShape(){
       particles.position.set(0,0,0);
       particles.rotation.z=0;
 
-      const W=3.12, D=2.48, base=.54, bodyTop=4.92;
-      const LW=3.38, LD=2.70, lidBottom=4.88, lidTop=5.54;
-      const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-
-      // Project each surface point onto a rounded rectangular box.
-      function rounded(x,y,z,hw,hh,hd,cy,r){
-        const cx=clamp(x,-hw+r,hw-r);
-        const cy0=clamp(y-cy,-hh+r,hh-r);
-        const cz=clamp(z,-hd+r,hd-r);
-        const dx=x-cx, dy=y-cy-cy0, dz=z-cz;
-        const d=Math.hypot(dx,dy,dz)||1;
-        return [cx+dx*r/d,cy+cy0+dy*r/d,cz+dz*r/d];
-      }
       for(let i=0;i<particleCount;i++){
-        const q=i/particleCount;
-        const a=seeded(i*11+330), b=seeded(i*11+331);
-        const c=seeded(i*11+332), d=seeded(i*11+333);
-        const u=a*2-1, v=b*2-1, side=i%2===0?1:-1;
-        let x=0,y=0,z=0,shade=0,lid=false;
-        let size=.85+d*.90;
-        if(q<.52){
-          // Velvet wrapping on the four rounded side faces;
-          // leave room for the gold vertical ribbon.
-          const face=i%4, across=(u<0?-1:1)*(.58+Math.abs(u)*(1-.58/(face<2?W:D))*(face<2?W:D));
-          y=base+b*(bodyTop-base);
-          if(face<2){
-            x=across; z=face===0?D:-D;
+        const i3=i*3;
+        const seed=seeded(i+330);
+        const face=i%4;
+        const u=seeded(i+332)*2-1;
+        const v=seeded(i+333)*2-1;
+
+        if(i<particleCount*.62){
+          // Six clear surfaces make the box read as a real premium gift.
+          if(face===0){
+            targets[i3]=u*3.55;
+            targets[i3+1]=.55+seeded(i+334)*5.25;
+            targets[i3+2]=2.70;
+          }else if(face===1){
+            targets[i3]=u*3.55;
+            targets[i3+1]=.55+seeded(i+335)*5.25;
+            targets[i3+2]=-2.70;
+          }else if(face===2){
+            targets[i3]=3.55;
+            targets[i3+1]=.55+seeded(i+336)*5.25;
+            targets[i3+2]=v*2.70;
           }else{
-            x=face===2?W:-W; z=across;
+            targets[i3]=-3.55;
+            targets[i3+1]=.55+seeded(i+337)*5.25;
+            targets[i3+2]=v*2.70;
           }
-          [x,y,z]=rounded(x,y,z,W,(bodyTop-base)/2,D,(bodyTop+base)/2,.16);
-          shade=c>.96?2:(face===0||face===2?(c>.48?1:0):(c>.40?0:3));
-        }else if(q<.65){
-          // Solid-looking deep-red lid, with a visible top and four thin sides.
-          lid=true;
-          if(c<.52){
-            x=u*LW; y=lidTop; z=v*LD;
-          }else if(c<.76){
-            x=u*LW; y=lidBottom+b*(lidTop-lidBottom); z=side*LD;
+        }else if(i<particleCount*.78){
+          // Raised lid, slightly wider and angled upward.
+          targets[i3]=u*4.15;
+          targets[i3+1]=5.95+v*.38;
+          targets[i3+2]=seeded(i+338)*5.1-2.55;
+        }else if(i<particleCount*.92){
+          // Two champagne ribbons across the box.
+          if(i%2===0){
+            targets[i3]=(seeded(i+339)-.5)*.64;
+            targets[i3+1]=.55+seeded(i+340)*5.45;
+            targets[i3+2]=(seeded(i+341)-.5)*5.45;
           }else{
-            x=side*LW; y=lidBottom+b*(lidTop-lidBottom); z=v*LD;
+            targets[i3]=(seeded(i+342)-.5)*7.25;
+            targets[i3+1]=.55+seeded(i+343)*5.45;
+            targets[i3+2]=(seeded(i+344)-.5)*.64;
           }
-          [x,y,z]=rounded(x,y,z,LW,(lidTop-lidBottom)/2,LD,(lidTop+lidBottom)/2,.13);
-          shade=d>.92?2:(c<.52?1:0);
-        }else if(q<.77){
-          // Silk band lies on the outer faces, not inside the box.
-          const face=i%4, width=.54;
-          y=base+b*(bodyTop-base);
-          if(face<2){x=u*width; z=(face===0?1:-1)*(D+.035);}
-          else{x=(face===2?1:-1)*(W+.035);z=u*width;}
-          shade=Math.abs(u)>.89?6:(c>.65?5:(c>.25?4:7));
-          size=1.05+d*.95;
-        }else if(q<.855){
-          // Continuous cross ribbon over the lid and down its four sides.
-          lid=true;
-          if(c<.7){
-            if(i%2===0){x=u*.55;z=v*LD;}
-            else{x=u*LW;z=v*.55;}
-            y=lidTop+.045;
-          }else{
-            const face=i%4;
-            y=lidBottom+b*(lidTop-lidBottom);
-            if(face<2){x=u*.55;z=(face===0?1:-1)*(LD+.035);}
-            else{x=(face===2?1:-1)*(LW+.035);z=u*.55;}
-          }
-          shade=Math.abs(i%2===0?u:v)>.91?6:(d>.35?5:4);
-          size=1.10+d;
-        }else if(q<.895){
-          // Delicate gold piping around both lid edges and along the lower hem.
-          lid=c>.26;
-          const hw=lid?LW:W, hd=lid?LD:D;
-          y=lid?(c>.60?lidTop-.10:lidBottom+.10):base+.16;
-          const face=i%4;
-          if(face<2){x=u*hw;z=(face===0?1:-1)*(hd+.012);}
-          else{x=(face===2?1:-1)*(hw+.012);z=u*hd;}
-          y+=v*.028;
-          shade=d>.40?5:6;
-          size=1.05+d*.95;
-        }else if(q<.965){
-          // Two symmetrical, three-dimensional ribbon loops.
-          // A broad ribbon follows each teardrop-shaped closed curve.
-          lid=true;
-          const t=a*Math.PI*2;
-          const loop=(1-Math.cos(t))/2;
-          const ribbonWidth=.32*(.48+.52*loop);
-          x=side*(.23+1.78*loop);
-          y=lidTop+.38+.84*Math.sin(t)+.74*loop;
-          z=v*ribbonWidth+.16*Math.sin(t);
-          // Keep the low return branch above the lid.
-          y=Math.max(lidTop+.10,y);
-          shade=Math.abs(v)>.85?6:(Math.sin(t)>0?(c>.35?5:6):(c>.5?4:7));
-          size=1.18+d*1.04;
-        }else if(q<.978){
-          // Rounded central knot.
-          lid=true;
-          const angle=a*Math.PI*2, h=v, ring=Math.sqrt(1-h*h);
-          x=.34*ring*Math.cos(angle);
-          y=lidTop+.40+.32*h;
-          z=.38*ring*Math.sin(angle);
-          shade=c>.5?6:5;
-          size=1.18+d*.94;
         }else{
-          // Two flowing, slightly twisted silk tails over the front of the lid.
-          // The V notch at each end creates the classic gift-ribbon silhouette.
-          lid=true;
-          const t=a, across=v*(.22+.10*t);
-          const cut=.13*(1-Math.abs(v));
-          const f=t*(1-cut);
-          x=side*(.20+1.27*f)+across;
-          y=lidTop+.22-.49*f*f+.055*Math.sin(f*9+v*2);
-          z=.14+2.76*f;
-          shade=Math.abs(v)>.84?6:(c>.45?5:4);
-          size=1.15+d*.95;
+          // Diamond bow with four soft loops and a glowing knot.
+          const bowSide=i%4;
+          const angle=seeded(i+345)*Math.PI*2;
+          if(bowSide===0){
+            targets[i3]=-1.22+Math.cos(angle)*.85;
+            targets[i3+1]=6.48+Math.sin(angle)*.62;
+            targets[i3+2]=(seeded(i+346)-.5)*.48;
+          }else if(bowSide===1){
+            targets[i3]=1.22+Math.cos(angle)*.85;
+            targets[i3+1]=6.48+Math.sin(angle)*.62;
+            targets[i3+2]=(seeded(i+347)-.5)*.48;
+          }else if(bowSide===2){
+            targets[i3]=(seeded(i+348)-.5)*.48;
+            targets[i3+1]=6.08+seeded(i+349)*1.08;
+            targets[i3+2]=(seeded(i+350)-.5)*.34;
+          }else{
+            targets[i3]=Math.cos(angle)*.32;
+            targets[i3+1]=6.48+Math.sin(angle)*.32;
+            targets[i3+2]=(seeded(i+351)-.5)*.18;
+          }
         }
-        targets[i*3]=x;
-        targets[i*3+1]=y;
-        targets[i*3+2]=z;
-        giftColorIndex[i]=shade;
-        giftLidMask[i]=lid?1:0;
-        sizes[i]=size*(d>.987?1.40:1);
       }
+
       applyTheme(currentTheme);
-      geometry.attributes.aSize.needsUpdate=true;
       geometry.attributes.position.needsUpdate=true;
     }
 
@@ -2236,12 +1843,6 @@
     letter.add(letterFrame);
 
     function setState(state){
-      if(state==="gift" && currentState!=="gift"){
-        giftSizesBackup.set(sizes);
-      }else if(state!=="gift" && currentState==="gift"){
-        sizes.set(giftSizesBackup);
-        geometry.attributes.aSize.needsUpdate=true;
-      }
       currentState=state;
       if(state==="galaxy"){
         cameraDestination=new THREE.Vector3(
@@ -2256,9 +1857,9 @@
           isPhonePortrait?38:(isPhone?31:24)
         );
       }else if(state==="gift"){
-        // Slightly elevated three-quarter angle for the lid and ribbon depth.
-        cameraDestination=new THREE.Vector3(isPhonePortrait?6:5.8,
-          isPhonePortrait?9.0:(isPhone?8.8:9.3),
+        // Stable, centered view of the gift after the star is tapped.
+        cameraDestination=new THREE.Vector3(0,
+          isPhonePortrait?6.0:7.5,
           isPhonePortrait?38:(isPhone?31:24));
       }else if(state==="heart"){
         cameraDestination=new THREE.Vector3(0,7.2,isPhone?27:21);
@@ -2295,7 +1896,7 @@
         letter.visible=false;
         letterHit.visible=false;
         currentShowMode="none";
-        document.querySelectorAll("[data-show]").forEach(button=>button.classList.remove("active"));
+        document.querySelectorAll("[data-show]").forEach(b=>b.classList.remove("active"));
       }
       if(state!=="gift"){
         letter.visible=false;
@@ -2477,7 +2078,7 @@
     const soundButton=document.getElementById("soundButton");
 
     async function startChristmasMusic(){
-      if(!musicWanted || document.hidden || document.getElementById("olafModal").classList.contains("open")) return;
+      if(!musicWanted) return;
       try{
         await christmasMusic.play();
         soundButton.textContent="♪";
@@ -2502,7 +2103,6 @@
 
     document.getElementById("beginButton").addEventListener("click",()=>{
       document.getElementById("intro").classList.add("hidden");
-      scheduleAutomaticSleigh();
       startChristmasMusic();
     });
 
@@ -2579,20 +2179,6 @@
     });
 
     // 9. Wishes
-    // Only a fresh press/release ON the backdrop may dismiss a dialog.
-    // A compatibility click from the previous canvas gesture cannot close it.
-    function bindBackdropDismiss(modal,onDismiss){
-      let backdropPressed=false;
-      modal.addEventListener("pointerdown",event=>{
-        backdropPressed=event.isPrimary && event.button===0 && event.target===modal;
-      });
-      modal.addEventListener("pointercancel",()=>{backdropPressed=false;});
-      modal.addEventListener("click",event=>{
-        const shouldDismiss=backdropPressed && event.target===modal;
-        backdropPressed=false;
-        if(shouldDismiss) onDismiss();
-      });
-    }
     document.getElementById("wishButton").addEventListener("click",()=>{
       document.getElementById("wishModal").classList.add("open");
     });
@@ -2610,14 +2196,15 @@
       });
     });
 
-    const giftDialog=document.getElementById("giftModal");
-    bindBackdropDismiss(giftDialog,()=>{
-      giftDialog.classList.remove("open");
-      letter.visible=false;
-      letterHit.visible=false;
-      letterVisible=false;
-      giftOpened=false;
-      createParticleGiftShape();
+    document.getElementById("giftModal").addEventListener("click",event=>{
+      if(event.target===event.currentTarget){
+        event.currentTarget.classList.remove("open");
+        letter.visible=false;
+        letterHit.visible=false;
+        letterVisible=false;
+        giftOpened=false;
+        createParticleGiftShape();
+      }
     });
 
     document.addEventListener("keydown",event=>{
@@ -2722,7 +2309,6 @@
 
 
     document.getElementById("resetButton").addEventListener("click",()=>{
-      stopSleighFlight();
       setState("reformation");
     });
 
@@ -2747,240 +2333,58 @@
       },120);
     });
 
-    // Character videos: reuse the responsive player for Olaf and Santa.
-    const olafModal=document.getElementById("olafModal");
-    const olafVideo=document.getElementById("olafVideo");
-    const olafMessage=document.getElementById("olafMessage");
-    const olafClose=document.getElementById("olafClose");
-    const characterVideoTitle=document.getElementById("olafTitle");
-    let currentCharacterFile="Olaf.mp4";
-    let videoSession=0;
-    let resumeMusicAfterOlaf=false;
-    let olafPreviousFocus=null;
-    function openCharacterVideo(file,title,label){
-      if(olafModal.classList.contains("open")) return;
-      const session=++videoSession;
-      currentCharacterFile=file;
-      characterVideoTitle.textContent=title;
-      olafVideo.setAttribute("aria-label",label);
-      olafPreviousFocus=document.activeElement;
-      resumeMusicAfterOlaf=!christmasMusic.paused;
-      christmasMusic.pause();
-      olafMessage.hidden=true;
-      olafModal.classList.add("open");
-      olafVideo.src="./"+file;
-      olafClose.focus({preventScroll:true});
-      const playback=olafVideo.play();
-      if(playback) playback.catch(()=>{
-        if(session===videoSession && olafModal.classList.contains("open") && !olafVideo.error){
-          olafMessage.textContent="Nhấn nút phát trên video để xem.";
-          olafMessage.hidden=false;
-        }
-      });
-    }
-    function openOlafVideo(){
-      openCharacterVideo("Olaf.mp4","Giáng sinh cùng Olaf","Video Olaf");
-    }
-    function openSantaVideo(){
-      openCharacterVideo("Santa.mp4","Giáng sinh cùng ông già Noel","Video Santa");
-    }
-    olafVideo.addEventListener("playing",()=>{
-      olafMessage.hidden=true;
-    });
-    olafVideo.addEventListener("error",()=>{
-      if(!olafModal.classList.contains("open")) return;
-      olafMessage.textContent="Không thể mở video. Hãy kiểm tra tệp "+currentCharacterFile+" nằm cùng thư mục với trang web và có định dạng video được trình duyệt hỗ trợ.";
-      olafMessage.hidden=false;
-    });
-    function closeOlafVideo(){
-      if(!olafModal.classList.contains("open")) return;
-      ++videoSession;
-      olafModal.classList.remove("open");
-      olafVideo.pause();
-      olafVideo.removeAttribute("src");
-      olafVideo.load();
-      olafMessage.hidden=true;
-      if(resumeMusicAfterOlaf && musicWanted) startChristmasMusic();
-      resumeMusicAfterOlaf=false;
-      olafPreviousFocus?.focus({preventScroll:true});
-    }
-    olafClose.addEventListener("click",closeOlafVideo);
-    bindBackdropDismiss(olafModal,closeOlafVideo);
-    olafModal.addEventListener("keydown",event=>{
-      if(event.key==="Escape"){
-        event.preventDefault();
-        closeOlafVideo();
-      }
-    });
-
-    // Decorative gifts: read a random line from Chuc.txt, independent of the star's gift.
-    const greetingModal=document.getElementById("greetingModal");
-    const greetingText=document.getElementById("greetingText");
-    const greetingHelp=document.getElementById("greetingHelp");
-    const greetingFile=document.getElementById("greetingFile");
-    const greetingClose=document.getElementById("greetingClose");
-    let greetingLines=null;
-    let greetingLoadPromise=null;
-    let lastGreeting="";
-    let greetingSession=0;
-    let greetingPreviousFocus=null;
-
-    function parseGreetingLines(text){
-      return [...new Set(text.replace(/^\uFEFF/,"").split(/\r?\n|\r/)
-        .map(line=>line.trim()).filter(Boolean))];
-    }
-    function chooseGreeting(lines){
-      const pool=lines.length>1?lines.filter(line=>line!==lastGreeting):lines;
-      return pool[Math.floor(Math.random()*pool.length)];
-    }
-    async function loadGreetingLines(){
-      if(greetingLines) return greetingLines;
-      if(!greetingLoadPromise){
-        greetingLoadPromise=(async()=>{
-          const response=await fetch("./Chuc.txt",{cache:"no-store"});
-          if(!response.ok) throw new Error("HTTP "+response.status);
-          const lines=parseGreetingLines(await response.text());
-          if(!lines.length) throw new Error("Empty Chuc.txt");
-          return greetingLines=lines;
-        })().finally(()=>{greetingLoadPromise=null;});
-      }
-      return greetingLoadPromise;
-    }
-    function revealGreeting(lines){
-      lastGreeting=chooseGreeting(lines);
-      greetingText.textContent=lastGreeting;
-      greetingHelp.hidden=true;
-      greetingFile.hidden=true;
-    }
-    async function displayRandomGreeting(){
-      const session=++greetingSession;
-      greetingText.textContent="Đang mở món quà…";
-      greetingHelp.hidden=true;
-      greetingFile.hidden=true;
-      try{
-        const lines=await loadGreetingLines();
-        if(session===greetingSession && greetingModal.classList.contains("open")) revealGreeting(lines);
-      }catch(error){
-        if(session!==greetingSession || !greetingModal.classList.contains("open")) return;
-        greetingText.textContent="Chưa đọc được Chuc.txt hoặc tệp không có lời chúc.";
-        greetingHelp.hidden=false;
-        greetingFile.hidden=false;
-      }
-    }
-    function openGreetingModal(){
-      if(greetingModal.classList.contains("open")) return;
-      greetingPreviousFocus=document.activeElement;
-      greetingModal.classList.add("open");
-      greetingClose.focus({preventScroll:true});
-      displayRandomGreeting();
-    }
-    function closeGreetingModal(){
-      if(!greetingModal.classList.contains("open")) return;
-      ++greetingSession;
-      greetingModal.classList.remove("open");
-      greetingPreviousFocus?.focus({preventScroll:true});
-    }
-    greetingClose.addEventListener("click",closeGreetingModal);
-    bindBackdropDismiss(greetingModal,closeGreetingModal);
-    greetingFile.addEventListener("change",async()=>{
-      const file=greetingFile.files?.[0];
-      if(!file) return;
-      const session=++greetingSession;
-      try{
-        const lines=parseGreetingLines(await file.text());
-        if(!lines.length) throw new Error("Empty greeting file");
-        greetingLines=lines;
-        if(session===greetingSession && greetingModal.classList.contains("open")) revealGreeting(lines);
-      }catch(error){
-        if(session===greetingSession && greetingModal.classList.contains("open")){
-          greetingText.textContent="Tệp chưa có lời chúc hợp lệ. Hãy chọn lại Chuc.txt.";
-        }
-      }finally{
-        greetingFile.value="";
-      }
-    });
-
     // 12. Mouse interaction
     const pointerWorld=new THREE.Vector3(99,99,99);
     const raycaster=new THREE.Raycaster();
-    const snowmanHitBounds=new THREE.Box3();
-    const santaHitBounds=new THREE.Box3();
-    function hitsSanta(){
-      if(!groundSantaModel.visible || !christmasDecor.visible) return false;
-      groundSantaModel.updateWorldMatrix(true,true);
-      santaHitBounds.setFromObject(groundSantaModel).expandByScalar(.12);
-      return raycaster.ray.intersectsBox(santaHitBounds);
-    }
-    const groundGiftBounds=new THREE.Box3();
-    const giftRayPoint=new THREE.Vector3();
-    function hitsGroundGift(){
-      if(!christmasDecor.visible) return false;
-      let nearest=Infinity;
-      for(const model of groundGiftModels){
-        if(!model.visible) continue;
-        model.updateWorldMatrix(true,true);
-        groundGiftBounds.setFromObject(model).expandByScalar(.09);
-        if(raycaster.ray.intersectBox(groundGiftBounds,giftRayPoint)){
-          nearest=Math.min(nearest,raycaster.ray.origin.distanceToSquared(giftRayPoint));
+    // A hollow particle star must also respond when its empty center is tapped.
+    // Use the projected bounds of the star, not individual tiny particles.
+    topStarGeometry.computeBoundingBox();
+    const largeStarBounds=new THREE.Box3().setFromBufferAttribute(
+      new THREE.BufferAttribute(starTargets,3)
+    );
+    const hitCorner=new THREE.Vector3();
+    function hitStar(pointer){
+      const object=topStar.visible?topStar:currentState==="star"?particles:null;
+      if(!object) return false;
+      const bounds=object===topStar?topStarGeometry.boundingBox:largeStarBounds;
+      object.updateWorldMatrix(true,false);
+      camera.updateMatrixWorld();
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(const x of [bounds.min.x,bounds.max.x]){
+        for(const y of [bounds.min.y,bounds.max.y]){
+          for(const z of [bounds.min.z,bounds.max.z]){
+            hitCorner.set(x,y,z).applyMatrix4(object.matrixWorld).project(camera);
+            minX=Math.min(minX,hitCorner.x);maxX=Math.max(maxX,hitCorner.x);
+            minY=Math.min(minY,hitCorner.y);maxY=Math.max(maxY,hitCorner.y);
+          }
         }
       }
-      if(!Number.isFinite(nearest)) return false;
-      // If a character actually stands closer to the camera, leave its original click intact.
-      if(hitsSanta() && raycaster.ray.intersectBox(santaHitBounds,giftRayPoint) &&
-        raycaster.ray.origin.distanceToSquared(giftRayPoint)<nearest) return false;
-      if(hitsSnowman() && raycaster.ray.intersectBox(snowmanHitBounds,giftRayPoint) &&
-        raycaster.ray.origin.distanceToSquared(giftRayPoint)<nearest) return false;
-      return true;
-    }
-    const starHitBounds=new THREE.Box3();
-    const particleGiftHitBounds=new THREE.Box3(
-      new THREE.Vector3(-3.52,.35,-2.90),
-      new THREE.Vector3(3.52,7.40,3.04)
-    );
-    let giftActivatedAt=-Infinity;
-    function canOpenParticleGift(){
-      return currentState==="gift" && !giftOpened &&
-        performance.now()-giftActivatedAt>=450 &&
-        raycaster.ray.intersectsBox(particleGiftHitBounds);
-    }
-    function hitsSnowman(){
-      if(!snowmanModel.visible || !christmasDecor.visible) return false;
-      snowmanModel.updateWorldMatrix(true,true);
-      // Slightly larger hit area so the small 3D snowman is easy to tap on mobile.
-      snowmanHitBounds.setFromObject(snowmanModel).expandByScalar(.10);
-      return raycaster.ray.intersectsBox(snowmanHitBounds);
-    }
-    function hitsTopStar(){
-      if(!topStar.visible) return false;
-      topStar.updateWorldMatrix(true,false);
-      if(!topStarGeometry.boundingBox) topStarGeometry.computeBoundingBox();
-      starHitBounds.copy(topStarGeometry.boundingBox)
-        .applyMatrix4(topStar.matrixWorld).expandByScalar(.12);
-      return raycaster.ray.intersectsBox(starHitBounds);
-    }
-    function setPointerRay(event){
       const rect=canvas.getBoundingClientRect();
-      const pointer=new THREE.Vector2(
+      const padX=24/rect.width,padY=24/rect.height;
+      return pointer.x>=minX-padX && pointer.x<=maxX+padX &&
+             pointer.y>=minY-padY && pointer.y<=maxY+padY;
+    }
+    function canvasPointer(event){
+      const rect=canvas.getBoundingClientRect();
+      return new THREE.Vector2(
         (event.clientX-rect.left)/rect.width*2-1,
         1-(event.clientY-rect.top)/rect.height*2
       );
-      camera.updateMatrixWorld();
-      raycaster.setFromCamera(pointer,camera);
-      return pointer;
     }
 
     canvas.addEventListener("pointermove",event=>{
-      // Touch has no hover. Do not run hover hit tests or leave a stale
-      // particle push point while the finger is rotating the scene.
-      if(event.pointerType==="touch"){
+      const pointer=canvasPointer(event);
+      raycaster.setFromCamera(pointer,camera);
+      // The star is decorative: no clickable cursor or particle reaction.
+      if(hitStar(pointer)){
+        canvas.style.cursor="default";
         pointerWorld.set(99,99,99);
         return;
       }
-      const pointer=setPointerRay(event);
-      if(hitsGroundGift() || hitsSanta() || hitsSnowman() || hitsTopStar() || canOpenParticleGift() || (letterHit.visible && (
+      if(letterHit.visible && (
         raycaster.intersectObject(letterHit).length ||
         raycaster.intersectObject(letter).length
-      ))){
+      )){
         canvas.style.cursor="pointer";
       }else{
         canvas.style.cursor="default";
@@ -2996,55 +2400,36 @@
       pointerWorld.set(99,99,99);
     });
 
-    // A pointer release only qualifies the tap. Activate models from the
-    // resulting native click, after its target is fixed by the browser.
-    // Opening a dialog during pointerup can send the following mobile
-    // compatibility click straight to the newly visible backdrop/close button.
     let pointerStartPoint=null;
-    let pendingSceneTap=null;
-    function resetSceneTap(){
-      pointerStartPoint=null;
-      pendingSceneTap=null;
-    }
     canvas.addEventListener("pointerdown",event=>{
-      pendingSceneTap=null;
       if(!event.isPrimary || event.button!==0){
-        pointerStartPoint=null; // Reject pinch, multi-touch and right clicks.
+        pointerStartPoint=null;
         return;
       }
-      pointerStartPoint={
-        x:event.clientX,y:event.clientY,id:event.pointerId,
-        threshold:event.pointerType==="touch"?16:12,dragged:false
-      };
-    },true);
-    canvas.addEventListener("pointermove",event=>{
-      if(!pointerStartPoint || pointerStartPoint.id!==event.pointerId) return;
-      if(Math.hypot(event.clientX-pointerStartPoint.x,event.clientY-pointerStartPoint.y)>pointerStartPoint.threshold){
-        pointerStartPoint.dragged=true;
-      }
-    },true);
-    canvas.addEventListener("pointercancel",resetSceneTap,true);
+      pointerStartPoint={x:event.clientX,y:event.clientY,id:event.pointerId};
+    });
+    canvas.addEventListener("pointercancel",()=>{
+      pointerStartPoint=null;
+    });
     canvas.addEventListener("contextmenu",event=>{
       event.preventDefault();
     });
 
     canvas.addEventListener("pointerup",event=>{
-      const start=pointerStartPoint;
+      if(!pointerStartPoint || pointerStartPoint.id!==event.pointerId){
+        return;
+      }
+      const moved=Math.hypot(
+        event.clientX-pointerStartPoint.x,
+        event.clientY-pointerStartPoint.y
+      );
       pointerStartPoint=null;
-      pendingSceneTap=null;
-      if(!start || start.id!==event.pointerId || start.dragged ||
-        Math.hypot(event.clientX-start.x,event.clientY-start.y)>start.threshold) return;
-      pendingSceneTap={x:event.clientX,y:event.clientY,at:performance.now()};
-    },true);
+      if(moved>12){
+        return;
+      }
 
-    canvas.addEventListener("click",event=>{
-      const tap=pendingSceneTap;
-      pendingSceneTap=null;
-      if(!tap || performance.now()-tap.at>1000 ||
-        Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>24 ||
-        document.querySelector(".modal.open")) return;
-      event.stopPropagation();
-      setPointerRay(event);
+      const pointer=canvasPointer(event);
+      raycaster.setFromCamera(pointer,camera);
 
       if(letterHit.visible && (
         raycaster.intersectObject(letterHit).length ||
@@ -3054,45 +2439,30 @@
         return;
       }
 
-      if(hitsGroundGift()){
-        openGreetingModal();
-        return;
-      }
-      if(hitsSnowman()){
-        openOlafVideo();
-        return;
-      }
-      if(hitsSanta()){
-        openSantaVideo();
-        return;
-      }
+      if(hitStar(pointer)) return; // Decorative star: clicking does nothing.
 
-      // The star once again transforms the tree into a magical particle gift.
-      if(hitsTopStar()){
-        giftActivatedAt=performance.now();
-        setState("gift");
-        showToast("Chạm vào hộp quà để mở thư Giáng sinh");
-        return;
-      }
-
-      if(canOpenParticleGift()){
-        giftOpened=true;
-        giftOpeningStartedAt=clock.getElapsedTime();
-        letterVisible=true;
-        letter.visible=true;
-        letterHit.visible=true;
-        letter.position.set(0,5.35,3.15);
-        letterHit.position.copy(letter.position);
-        document.getElementById("giftMessage").textContent=
-          giftMessages[Math.floor(Math.random()*giftMessages.length)];
+      if(currentState==="gift"){
+        if(giftOpened) return;
+        const giftCenter=new THREE.Vector3(0,3.4,0).project(camera);
+        const screenDistance=Math.hypot(
+          pointer.x-giftCenter.x,
+          pointer.y-giftCenter.y
+        );
+        if(screenDistance<.42){
+          giftOpened=true;
+          giftOpeningStartedAt=clock.getElapsedTime();
+          letterVisible=true;
+          letter.visible=true;
+          letterHit.visible=true;
+          letter.position.set(0,5.35,3.15);
+          document.getElementById("giftMessage").textContent=
+            giftMessages[Math.floor(Math.random()*giftMessages.length)];
+        }
       }
     });
 
     canvas.addEventListener("dblclick",event=>{
-      if(document.querySelector(".modal.open") || currentState==="gift" ||
-         performance.now()-giftActivatedAt<700) return;
-      setPointerRay(event);
-      if(hitsGroundGift() || hitsSanta() || hitsSnowman() || hitsTopStar()) return;
+      if(currentState==="gift" || hitStar(canvasPointer(event))) return;
       setState(
         currentState==="explosion"
           ? "reformation"
@@ -3102,14 +2472,6 @@
 
     // 13. Keyboard
     window.addEventListener("keydown",event=>{
-      if(greetingModal.classList.contains("open")){
-        if(event.key==="Escape") closeGreetingModal();
-        return;
-      }
-      if(olafModal.classList.contains("open")){
-        if(event.key==="Escape") closeOlafVideo();
-        return;
-      }
       if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
 
       const states={
@@ -3244,21 +2606,21 @@
       particles.rotation.z=currentState==="star" ? time*.12 : 0;
 
       const positionArray=geometry.attributes.position.array;
-      const giftLift=currentState==="gift"&&giftOpened
-        ? 1-Math.pow(1-Math.min(1,Math.max(0,time-giftOpeningStartedAt)/1.15),3)
-        : 0;
       for(let i=0;i<particleCount;i++){
         const i3=i*3;
 
-        const lifted=giftLift>0&&giftLidMask[i];
-        const lidY=lifted?giftLift*1.32:0;
-        const lidZ=lifted?-giftLift*1.65:0;
         positionArray[i3]+=
           (targets[i3]-positionArray[i3])* .035;
         positionArray[i3+1]+=
-          (targets[i3+1]+lidY-positionArray[i3+1])* .035;
+          (targets[i3+1]-positionArray[i3+1])* .035;
         positionArray[i3+2]+=
-          (targets[i3+2]+lidZ-positionArray[i3+2])* .035;
+          (targets[i3+2]-positionArray[i3+2])* .035;
+
+        if(currentState==="gift" && giftOpened && i>particleCount*.62 && i<particleCount*.78){
+          positionArray[i3+1]+=.018*Math.sin(time*2+i*.05)+.012;
+          sizes[i]=Math.max(sizes[i],2.2);
+          positionArray[i3+1]+=Math.min(.8,time-giftOpeningStartedAt)*.18;
+        }
 
         if(currentShowMode==="wave"){
           const y=positionArray[i3+1];
@@ -3335,8 +2697,6 @@
       });
 
       controls.update();
-      checkAutomaticSleigh();
-      updateSleighFlight();
       composer.render();
     }
 
