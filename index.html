@@ -576,6 +576,24 @@
 
     .modal.open { display:grid; }
 
+    /* Keep dialog taps native and independent of the canvas gestures. */
+    .modal { touch-action:manipulation; }
+    .modal button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    @media (hover:none) and (pointer:coarse) {
+      /* Avoid costly live blur over the animated WebGL scene on phones. */
+      .modal {
+        -webkit-backdrop-filter:none;
+        backdrop-filter:none;
+        background:rgba(54,23,25,.58);
+      }
+      #olafModal { background:rgba(25,15,15,.78); }
+      #giftModal .modal-card {
+        max-height:calc(100vh - 24px);
+        max-height:calc(100dvh - 24px);
+        overflow:auto;
+      }
+    }
+
     .modal-card {
       width:min(420px,calc(100vw - 32px));
       border:1px solid var(--line);
@@ -868,6 +886,11 @@
   <div class="bokeh" id="bokeh"></div>
   <div class="vignette"></div>
 
+  <!-- <div class="cinematic-title" aria-label="Thông điệp Giáng sinh">
+    <span class="eyebrow">THE MAGIC OF</span>
+    <strong>Merry Christmas</strong>
+    <span class="promise">Every particle is a little miracle.</span>
+  </div> -->
 
   <section id="intro">
     <div class="intro-stars"></div>
@@ -931,7 +954,7 @@
         <button class="state-button" data-state="star">Ngôi sao</button>
         <button class="state-button" data-state="explosion">Bùng nổ</button>
         <button class="state-button" data-state="reformation">Tái tạo cây</button>
-        
+        <!-- <button class="state-button" data-state="gift">Hộp quà Noel</button> -->
       </div>
 
       <div class="panel-title">Trình diễn ánh sáng</div>
@@ -1565,8 +1588,8 @@
     const flightSample=new THREE.Vector3();
     const flightTangent=new THREE.Vector3();
     let flightStarted=-1,flightSpan=20,flightHeight=7.0,flightFront=5.2,flightScale=1;
-    const flightDuration=8;
-    const automaticSleighDelay=20000;
+    const flightDuration=6.2;
+    const automaticSleighDelay=30000;
     let automaticSleighDue=Infinity;
     function scheduleAutomaticSleigh(){
       if(automaticSleighDue===Infinity){
@@ -1711,6 +1734,13 @@
     const sizes = new Float32Array(particleCount);
     const colors = new Float32Array(particleCount*3);
     const phases = new Float32Array(particleCount);
+    const giftColorIndex = new Uint8Array(particleCount);
+    const giftLidMask = new Uint8Array(particleCount);
+    const giftSizesBackup = new Float32Array(particleCount);
+    const giftPalette = [
+      "#A91D3C", "#D93C56", "#F36979", "#74142D",
+      "#B77B2A", "#F6CA65", "#FFF1BC", "#E98F38"
+    ].map(hex=>new THREE.Color(hex));
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
@@ -1836,13 +1866,9 @@
         if(i%8===0) group=1;
         if(i%37===0) group=2;
         if(i%53===0) group=3;
-        if(currentState==="gift"){
-          if(i<particleCount*.62) group=3;
-          else if(i<particleCount*.78) group=1;
-          else if(i<particleCount*.92) group=1;
-          else group=2;
-        }
-        const color=palette[group];
+        const color=currentState==="gift"
+          ? giftPalette[giftColorIndex[i]]
+          : palette[group];
         colors[i*3]=color.r;
         colors[i*3+1]=color.g;
         colors[i*3+2]=color.b;
@@ -2019,77 +2045,134 @@
       }
     }
 
+    // Luxury ruby gift: a rounded box, separate lid, gold silk ribbons and sculpted bow.
     function createParticleGiftShape(){
       particles.position.set(0,0,0);
       particles.rotation.z=0;
 
-      for(let i=0;i<particleCount;i++){
-        const i3=i*3;
-        const seed=seeded(i+330);
-        const face=i%4;
-        const u=seeded(i+332)*2-1;
-        const v=seeded(i+333)*2-1;
+      const W=3.12, D=2.48, base=.54, bodyTop=4.92;
+      const LW=3.38, LD=2.70, lidBottom=4.88, lidTop=5.54;
+      const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
-        if(i<particleCount*.62){
-          // Six clear surfaces make the box read as a real premium gift.
-          if(face===0){
-            targets[i3]=u*3.55;
-            targets[i3+1]=.55+seeded(i+334)*5.25;
-            targets[i3+2]=2.70;
-          }else if(face===1){
-            targets[i3]=u*3.55;
-            targets[i3+1]=.55+seeded(i+335)*5.25;
-            targets[i3+2]=-2.70;
-          }else if(face===2){
-            targets[i3]=3.55;
-            targets[i3+1]=.55+seeded(i+336)*5.25;
-            targets[i3+2]=v*2.70;
-          }else{
-            targets[i3]=-3.55;
-            targets[i3+1]=.55+seeded(i+337)*5.25;
-            targets[i3+2]=v*2.70;
-          }
-        }else if(i<particleCount*.78){
-          // Raised lid, slightly wider and angled upward.
-          targets[i3]=u*4.15;
-          targets[i3+1]=5.95+v*.38;
-          targets[i3+2]=seeded(i+338)*5.1-2.55;
-        }else if(i<particleCount*.92){
-          // Two champagne ribbons across the box.
-          if(i%2===0){
-            targets[i3]=(seeded(i+339)-.5)*.64;
-            targets[i3+1]=.55+seeded(i+340)*5.45;
-            targets[i3+2]=(seeded(i+341)-.5)*5.45;
-          }else{
-            targets[i3]=(seeded(i+342)-.5)*7.25;
-            targets[i3+1]=.55+seeded(i+343)*5.45;
-            targets[i3+2]=(seeded(i+344)-.5)*.64;
-          }
-        }else{
-          // Diamond bow with four soft loops and a glowing knot.
-          const bowSide=i%4;
-          const angle=seeded(i+345)*Math.PI*2;
-          if(bowSide===0){
-            targets[i3]=-1.22+Math.cos(angle)*.85;
-            targets[i3+1]=6.48+Math.sin(angle)*.62;
-            targets[i3+2]=(seeded(i+346)-.5)*.48;
-          }else if(bowSide===1){
-            targets[i3]=1.22+Math.cos(angle)*.85;
-            targets[i3+1]=6.48+Math.sin(angle)*.62;
-            targets[i3+2]=(seeded(i+347)-.5)*.48;
-          }else if(bowSide===2){
-            targets[i3]=(seeded(i+348)-.5)*.48;
-            targets[i3+1]=6.08+seeded(i+349)*1.08;
-            targets[i3+2]=(seeded(i+350)-.5)*.34;
-          }else{
-            targets[i3]=Math.cos(angle)*.32;
-            targets[i3+1]=6.48+Math.sin(angle)*.32;
-            targets[i3+2]=(seeded(i+351)-.5)*.18;
-          }
-        }
+      // Project each surface point onto a rounded rectangular box.
+      function rounded(x,y,z,hw,hh,hd,cy,r){
+        const cx=clamp(x,-hw+r,hw-r);
+        const cy0=clamp(y-cy,-hh+r,hh-r);
+        const cz=clamp(z,-hd+r,hd-r);
+        const dx=x-cx, dy=y-cy-cy0, dz=z-cz;
+        const d=Math.hypot(dx,dy,dz)||1;
+        return [cx+dx*r/d,cy+cy0+dy*r/d,cz+dz*r/d];
       }
-
+      for(let i=0;i<particleCount;i++){
+        const q=i/particleCount;
+        const a=seeded(i*11+330), b=seeded(i*11+331);
+        const c=seeded(i*11+332), d=seeded(i*11+333);
+        const u=a*2-1, v=b*2-1, side=i%2===0?1:-1;
+        let x=0,y=0,z=0,shade=0,lid=false;
+        let size=.85+d*.90;
+        if(q<.52){
+          // Velvet wrapping on the four rounded side faces;
+          // leave room for the gold vertical ribbon.
+          const face=i%4, across=(u<0?-1:1)*(.58+Math.abs(u)*(1-.58/(face<2?W:D))*(face<2?W:D));
+          y=base+b*(bodyTop-base);
+          if(face<2){
+            x=across; z=face===0?D:-D;
+          }else{
+            x=face===2?W:-W; z=across;
+          }
+          [x,y,z]=rounded(x,y,z,W,(bodyTop-base)/2,D,(bodyTop+base)/2,.16);
+          shade=c>.96?2:(face===0||face===2?(c>.48?1:0):(c>.40?0:3));
+        }else if(q<.65){
+          // Solid-looking deep-red lid, with a visible top and four thin sides.
+          lid=true;
+          if(c<.52){
+            x=u*LW; y=lidTop; z=v*LD;
+          }else if(c<.76){
+            x=u*LW; y=lidBottom+b*(lidTop-lidBottom); z=side*LD;
+          }else{
+            x=side*LW; y=lidBottom+b*(lidTop-lidBottom); z=v*LD;
+          }
+          [x,y,z]=rounded(x,y,z,LW,(lidTop-lidBottom)/2,LD,(lidTop+lidBottom)/2,.13);
+          shade=d>.92?2:(c<.52?1:0);
+        }else if(q<.77){
+          // Silk band lies on the outer faces, not inside the box.
+          const face=i%4, width=.54;
+          y=base+b*(bodyTop-base);
+          if(face<2){x=u*width; z=(face===0?1:-1)*(D+.035);}
+          else{x=(face===2?1:-1)*(W+.035);z=u*width;}
+          shade=Math.abs(u)>.89?6:(c>.65?5:(c>.25?4:7));
+          size=1.05+d*.95;
+        }else if(q<.855){
+          // Continuous cross ribbon over the lid and down its four sides.
+          lid=true;
+          if(c<.7){
+            if(i%2===0){x=u*.55;z=v*LD;}
+            else{x=u*LW;z=v*.55;}
+            y=lidTop+.045;
+          }else{
+            const face=i%4;
+            y=lidBottom+b*(lidTop-lidBottom);
+            if(face<2){x=u*.55;z=(face===0?1:-1)*(LD+.035);}
+            else{x=(face===2?1:-1)*(LW+.035);z=u*.55;}
+          }
+          shade=Math.abs(i%2===0?u:v)>.91?6:(d>.35?5:4);
+          size=1.10+d;
+        }else if(q<.895){
+          // Delicate gold piping around both lid edges and along the lower hem.
+          lid=c>.26;
+          const hw=lid?LW:W, hd=lid?LD:D;
+          y=lid?(c>.60?lidTop-.10:lidBottom+.10):base+.16;
+          const face=i%4;
+          if(face<2){x=u*hw;z=(face===0?1:-1)*(hd+.012);}
+          else{x=(face===2?1:-1)*(hw+.012);z=u*hd;}
+          y+=v*.028;
+          shade=d>.40?5:6;
+          size=1.05+d*.95;
+        }else if(q<.965){
+          // Two symmetrical, three-dimensional ribbon loops.
+          // A broad ribbon follows each teardrop-shaped closed curve.
+          lid=true;
+          const t=a*Math.PI*2;
+          const loop=(1-Math.cos(t))/2;
+          const ribbonWidth=.32*(.48+.52*loop);
+          x=side*(.23+1.78*loop);
+          y=lidTop+.38+.84*Math.sin(t)+.74*loop;
+          z=v*ribbonWidth+.16*Math.sin(t);
+          // Keep the low return branch above the lid.
+          y=Math.max(lidTop+.10,y);
+          shade=Math.abs(v)>.85?6:(Math.sin(t)>0?(c>.35?5:6):(c>.5?4:7));
+          size=1.18+d*1.04;
+        }else if(q<.978){
+          // Rounded central knot.
+          lid=true;
+          const angle=a*Math.PI*2, h=v, ring=Math.sqrt(1-h*h);
+          x=.34*ring*Math.cos(angle);
+          y=lidTop+.40+.32*h;
+          z=.38*ring*Math.sin(angle);
+          shade=c>.5?6:5;
+          size=1.18+d*.94;
+        }else{
+          // Two flowing, slightly twisted silk tails over the front of the lid.
+          // The V notch at each end creates the classic gift-ribbon silhouette.
+          lid=true;
+          const t=a, across=v*(.22+.10*t);
+          const cut=.13*(1-Math.abs(v));
+          const f=t*(1-cut);
+          x=side*(.20+1.27*f)+across;
+          y=lidTop+.22-.49*f*f+.055*Math.sin(f*9+v*2);
+          z=.14+2.76*f;
+          shade=Math.abs(v)>.84?6:(c>.45?5:4);
+          size=1.15+d*.95;
+        }
+        targets[i*3]=x;
+        targets[i*3+1]=y;
+        targets[i*3+2]=z;
+        giftColorIndex[i]=shade;
+        giftLidMask[i]=lid?1:0;
+        sizes[i]=size*(d>.987?1.40:1);
+      }
       applyTheme(currentTheme);
+      geometry.attributes.aSize.needsUpdate=true;
       geometry.attributes.position.needsUpdate=true;
     }
 
@@ -2153,6 +2236,12 @@
     letter.add(letterFrame);
 
     function setState(state){
+      if(state==="gift" && currentState!=="gift"){
+        giftSizesBackup.set(sizes);
+      }else if(state!=="gift" && currentState==="gift"){
+        sizes.set(giftSizesBackup);
+        geometry.attributes.aSize.needsUpdate=true;
+      }
       currentState=state;
       if(state==="galaxy"){
         cameraDestination=new THREE.Vector3(
@@ -2167,8 +2256,9 @@
           isPhonePortrait?38:(isPhone?31:24)
         );
       }else if(state==="gift"){
-        cameraDestination=new THREE.Vector3(0,
-          isPhonePortrait?6.0:(isPhone?6.3:7.5),
+        // Slightly elevated three-quarter angle for the lid and ribbon depth.
+        cameraDestination=new THREE.Vector3(isPhonePortrait?6:5.8,
+          isPhonePortrait?9.0:(isPhone?8.8:9.3),
           isPhonePortrait?38:(isPhone?31:24));
       }else if(state==="heart"){
         cameraDestination=new THREE.Vector3(0,7.2,isPhone?27:21);
@@ -2489,6 +2579,20 @@
     });
 
     // 9. Wishes
+    // Only a fresh press/release ON the backdrop may dismiss a dialog.
+    // A compatibility click from the previous canvas gesture cannot close it.
+    function bindBackdropDismiss(modal,onDismiss){
+      let backdropPressed=false;
+      modal.addEventListener("pointerdown",event=>{
+        backdropPressed=event.isPrimary && event.button===0 && event.target===modal;
+      });
+      modal.addEventListener("pointercancel",()=>{backdropPressed=false;});
+      modal.addEventListener("click",event=>{
+        const shouldDismiss=backdropPressed && event.target===modal;
+        backdropPressed=false;
+        if(shouldDismiss) onDismiss();
+      });
+    }
     document.getElementById("wishButton").addEventListener("click",()=>{
       document.getElementById("wishModal").classList.add("open");
     });
@@ -2506,15 +2610,14 @@
       });
     });
 
-    document.getElementById("giftModal").addEventListener("click",event=>{
-      if(event.target===event.currentTarget){
-        event.currentTarget.classList.remove("open");
-        letter.visible=false;
-        letterHit.visible=false;
-        letterVisible=false;
-        giftOpened=false;
-        createParticleGiftShape();
-      }
+    const giftDialog=document.getElementById("giftModal");
+    bindBackdropDismiss(giftDialog,()=>{
+      giftDialog.classList.remove("open");
+      letter.visible=false;
+      letterHit.visible=false;
+      letterVisible=false;
+      giftOpened=false;
+      createParticleGiftShape();
     });
 
     document.addEventListener("keydown",event=>{
@@ -2702,9 +2805,7 @@
       olafPreviousFocus?.focus({preventScroll:true});
     }
     olafClose.addEventListener("click",closeOlafVideo);
-    olafModal.addEventListener("click",event=>{
-      if(event.target===olafModal) closeOlafVideo();
-    });
+    bindBackdropDismiss(olafModal,closeOlafVideo);
     olafModal.addEventListener("keydown",event=>{
       if(event.key==="Escape"){
         event.preventDefault();
@@ -2780,9 +2881,7 @@
       greetingPreviousFocus?.focus({preventScroll:true});
     }
     greetingClose.addEventListener("click",closeGreetingModal);
-    greetingModal.addEventListener("click",event=>{
-      if(event.target===greetingModal) closeGreetingModal();
-    });
+    bindBackdropDismiss(greetingModal,closeGreetingModal);
     greetingFile.addEventListener("change",async()=>{
       const file=greetingFile.files?.[0];
       if(!file) return;
@@ -2835,8 +2934,8 @@
     }
     const starHitBounds=new THREE.Box3();
     const particleGiftHitBounds=new THREE.Box3(
-      new THREE.Vector3(-4.35,.30,-2.95),
-      new THREE.Vector3(4.35,7.30,2.95)
+      new THREE.Vector3(-3.52,.35,-2.90),
+      new THREE.Vector3(3.52,7.40,3.04)
     );
     let giftActivatedAt=-Infinity;
     function canOpenParticleGift(){
@@ -2871,6 +2970,12 @@
     }
 
     canvas.addEventListener("pointermove",event=>{
+      // Touch has no hover. Do not run hover hit tests or leave a stale
+      // particle push point while the finger is rotating the scene.
+      if(event.pointerType==="touch"){
+        pointerWorld.set(99,99,99);
+        return;
+      }
       const pointer=setPointerRay(event);
       if(hitsGroundGift() || hitsSanta() || hitsSnowman() || hitsTopStar() || canOpenParticleGift() || (letterHit.visible && (
         raycaster.intersectObject(letterHit).length ||
@@ -2891,35 +2996,55 @@
       pointerWorld.set(99,99,99);
     });
 
+    // A pointer release only qualifies the tap. Activate models from the
+    // resulting native click, after its target is fixed by the browser.
+    // Opening a dialog during pointerup can send the following mobile
+    // compatibility click straight to the newly visible backdrop/close button.
     let pointerStartPoint=null;
+    let pendingSceneTap=null;
+    function resetSceneTap(){
+      pointerStartPoint=null;
+      pendingSceneTap=null;
+    }
     canvas.addEventListener("pointerdown",event=>{
+      pendingSceneTap=null;
       if(!event.isPrimary || event.button!==0){
-        pointerStartPoint=null;
+        pointerStartPoint=null; // Reject pinch, multi-touch and right clicks.
         return;
       }
-      pointerStartPoint={x:event.clientX,y:event.clientY,id:event.pointerId};
-    });
-    canvas.addEventListener("pointercancel",()=>{
-      pointerStartPoint=null;
-    });
+      pointerStartPoint={
+        x:event.clientX,y:event.clientY,id:event.pointerId,
+        threshold:event.pointerType==="touch"?16:12,dragged:false
+      };
+    },true);
+    canvas.addEventListener("pointermove",event=>{
+      if(!pointerStartPoint || pointerStartPoint.id!==event.pointerId) return;
+      if(Math.hypot(event.clientX-pointerStartPoint.x,event.clientY-pointerStartPoint.y)>pointerStartPoint.threshold){
+        pointerStartPoint.dragged=true;
+      }
+    },true);
+    canvas.addEventListener("pointercancel",resetSceneTap,true);
     canvas.addEventListener("contextmenu",event=>{
       event.preventDefault();
     });
 
     canvas.addEventListener("pointerup",event=>{
-      if(!pointerStartPoint || pointerStartPoint.id!==event.pointerId){
-        return;
-      }
-      const moved=Math.hypot(
-        event.clientX-pointerStartPoint.x,
-        event.clientY-pointerStartPoint.y
-      );
+      const start=pointerStartPoint;
       pointerStartPoint=null;
-      if(moved>12){
-        return;
-      }
+      pendingSceneTap=null;
+      if(!start || start.id!==event.pointerId || start.dragged ||
+        Math.hypot(event.clientX-start.x,event.clientY-start.y)>start.threshold) return;
+      pendingSceneTap={x:event.clientX,y:event.clientY,at:performance.now()};
+    },true);
 
-      const pointer=setPointerRay(event);
+    canvas.addEventListener("click",event=>{
+      const tap=pendingSceneTap;
+      pendingSceneTap=null;
+      if(!tap || performance.now()-tap.at>1000 ||
+        Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>24 ||
+        document.querySelector(".modal.open")) return;
+      event.stopPropagation();
+      setPointerRay(event);
 
       if(letterHit.visible && (
         raycaster.intersectObject(letterHit).length ||
@@ -2964,7 +3089,7 @@
     });
 
     canvas.addEventListener("dblclick",event=>{
-      if(greetingModal.classList.contains("open") || olafModal.classList.contains("open") || currentState==="gift" ||
+      if(document.querySelector(".modal.open") || currentState==="gift" ||
          performance.now()-giftActivatedAt<700) return;
       setPointerRay(event);
       if(hitsGroundGift() || hitsSanta() || hitsSnowman() || hitsTopStar()) return;
@@ -3119,21 +3244,21 @@
       particles.rotation.z=currentState==="star" ? time*.12 : 0;
 
       const positionArray=geometry.attributes.position.array;
+      const giftLift=currentState==="gift"&&giftOpened
+        ? 1-Math.pow(1-Math.min(1,Math.max(0,time-giftOpeningStartedAt)/1.15),3)
+        : 0;
       for(let i=0;i<particleCount;i++){
         const i3=i*3;
 
+        const lifted=giftLift>0&&giftLidMask[i];
+        const lidY=lifted?giftLift*1.32:0;
+        const lidZ=lifted?-giftLift*1.65:0;
         positionArray[i3]+=
           (targets[i3]-positionArray[i3])* .035;
         positionArray[i3+1]+=
-          (targets[i3+1]-positionArray[i3+1])* .035;
+          (targets[i3+1]+lidY-positionArray[i3+1])* .035;
         positionArray[i3+2]+=
-          (targets[i3+2]-positionArray[i3+2])* .035;
-
-        if(currentState==="gift" && giftOpened && i>particleCount*.62 && i<particleCount*.78){
-          positionArray[i3+1]+=.018*Math.sin(time*2+i*.05)+.012;
-          sizes[i]=Math.max(sizes[i],2.2);
-          positionArray[i3+1]+=Math.min(.8,time-giftOpeningStartedAt)*.18;
-        }
+          (targets[i3+2]+lidZ-positionArray[i3+2])* .035;
 
         if(currentShowMode==="wave"){
           const y=positionArray[i3+1];
